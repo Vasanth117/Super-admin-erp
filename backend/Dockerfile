@@ -12,4 +12,4 @@ COPY . /srv/superadmin
 ENV PYTHONPATH=/srv/erp-backend:/srv/superadmin
 ENV PYTHONUNBUFFERED=1
 
-CMD ["uvicorn", "superadmin_api.main:app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "superadmin_api.main:app", "--host", "0.0.0.0", "--port", "8002"]

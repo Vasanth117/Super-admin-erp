@@ -1,0 +1,434 @@
+[
+  {
+    "name": "layout-dashboard",
+    "nodeId": "2:38"
+  },
+  {
+    "name": "building-2",
+    "nodeId": "2:47"
+  },
+  {
+    "name": "rocket",
+    "nodeId": "2:53"
+  },
+  {
+    "name": "refresh-cw",
+    "nodeId": "2:59"
+  },
+  {
+    "name": "target",
+    "nodeId": "2:64"
+  },
+  {
+    "name": "layers",
+    "nodeId": "2:69"
+  },
+  {
+    "name": "puzzle",
+    "nodeId": "2:72"
+  },
+  {
+    "name": "receipt",
+    "nodeId": "2:77"
+  },
+  {
+    "name": "wallet",
+    "nodeId": "2:81"
+  },
+  {
+    "name": "users",
+    "nodeId": "2:87"
+  },
+  {
+    "name": "palette",
+    "nodeId": "2:94"
+  },
+  {
+    "name": "settings",
+    "nodeId": "2:98"
+  },
+  {
+    "name": "plug",
+    "nodeId": "2:104"
+  },
+  {
+    "name": "code",
+    "nodeId": "2:108"
+  },
+  {
+    "name": "activity",
+    "nodeId": "2:111"
+  },
+  {
+    "name": "triangle-alert",
+    "nodeId": "2:116"
+  },
+  {
+    "name": "shield",
+    "nodeId": "2:119"
+  },
+  {
+    "name": "key-round",
+    "nodeId": "2:123"
+  },
+  {
+    "name": "scroll-text",
+    "nodeId": "2:129"
+  },
+  {
+    "name": "database-backup",
+    "nodeId": "2:137"
+  },
+  {
+    "name": "bell",
+    "nodeId": "2:141"
+  },
+  {
+    "name": "life-buoy",
+    "nodeId": "2:149"
+  },
+  {
+    "name": "chart-line",
+    "nodeId": "2:153"
+  },
+  {
+    "name": "scale",
+    "nodeId": "2:160"
+  },
+  {
+    "name": "presentation",
+    "nodeId": "2:165"
+  },
+  {
+    "name": "sliders-horizontal",
+    "nodeId": "2:176"
+  },
+  {
+    "name": "search",
+    "nodeId": "2:180"
+  },
+  {
+    "name": "plus",
+    "nodeId": "2:184"
+  },
+  {
+    "name": "chevron-down",
+    "nodeId": "2:187"
+  },
+  {
+    "name": "chevron-right",
+    "nodeId": "2:190"
+  },
+  {
+    "name": "chevron-left",
+    "nodeId": "2:193"
+  },
+  {
+    "name": "download",
+    "nodeId": "2:198"
+  },
+  {
+    "name": "upload",
+    "nodeId": "2:203"
+  },
+  {
+    "name": "filter",
+    "nodeId": "2:206"
+  },
+  {
+    "name": "ellipsis",
+    "nodeId": "2:211"
+  },
+  {
+    "name": "check",
+    "nodeId": "2:214"
+  },
+  {
+    "name": "x",
+    "nodeId": "2:218"
+  },
+  {
+    "name": "calendar",
+    "nodeId": "2:224"
+  },
+  {
+    "name": "circle-help",
+    "nodeId": "2:229"
+  },
+  {
+    "name": "arrow-up-right",
+    "nodeId": "2:233"
+  },
+  {
+    "name": "trending-up",
+    "nodeId": "2:237"
+  },
+  {
+    "name": "trending-down",
+    "nodeId": "2:241"
+  },
+  {
+    "name": "graduation-cap",
+    "nodeId": "2:246"
+  },
+  {
+    "name": "user",
+    "nodeId": "2:250"
+  },
+  {
+    "name": "server",
+    "nodeId": "2:256"
+  },
+  {
+    "name": "globe",
+    "nodeId": "2:261"
+  },
+  {
+    "name": "mail",
+    "nodeId": "2:265"
+  },
+  {
+    "name": "lock",
+    "nodeId": "2:269"
+  },
+  {
+    "name": "eye",
+    "nodeId": "2:273"
+  },
+  {
+    "name": "clock",
+    "nodeId": "2:277"
+  },
+  {
+    "name": "circle-check",
+    "nodeId": "2:281"
+  },
+  {
+    "name": "circle-x",
+    "nodeId": "2:286"
+  },
+  {
+    "name": "info",
+    "nodeId": "2:291"
+  },
+  {
+    "name": "credit-card",
+    "nodeId": "2:295"
+  },
+  {
+    "name": "file-text",
+    "nodeId": "2:302"
+  },
+  {
+    "name": "history",
+    "nodeId": "2:307"
+  },
+  {
+    "name": "zap",
+    "nodeId": "2:310"
+  },
+  {
+    "name": "cpu",
+    "nodeId": "2:322"
+  },
+  {
+    "name": "hard-drive",
+    "nodeId": "2:328"
+  },
+  {
+    "name": "mail-check",
+    "nodeId": "2:333"
+  },
+  {
+    "name": "play",
+    "nodeId": "2:336"
+  },
+  {
+    "name": "pause",
+    "nodeId": "2:340"
+  },
+  {
+    "name": "rotate-ccw",
+    "nodeId": "2:344"
+  },
+  {
+    "name": "trash-2",
+    "nodeId": "2:351"
+  },
+  {
+    "name": "pencil",
+    "nodeId": "2:355"
+  },
+  {
+    "name": "copy",
+    "nodeId": "2:359"
+  },
+  {
+    "name": "external-link",
+    "nodeId": "2:364"
+  },
+  {
+    "name": "log-out",
+    "nodeId": "2:369"
+  },
+  {
+    "name": "moon",
+    "nodeId": "2:372"
+  },
+  {
+    "name": "user-plus",
+    "nodeId": "2:378"
+  },
+  {
+    "name": "shield-check",
+    "nodeId": "2:382"
+  },
+  {
+    "name": "fingerprint",
+    "nodeId": "2:393"
+  },
+  {
+    "name": "monitor",
+    "nodeId": "2:398"
+  },
+  {
+    "name": "smartphone",
+    "nodeId": "2:402"
+  },
+  {
+    "name": "cloud",
+    "nodeId": "2:405"
+  },
+  {
+    "name": "megaphone",
+    "nodeId": "2:409"
+  },
+  {
+    "name": "message-square",
+    "nodeId": "2:412"
+  },
+  {
+    "name": "ticket",
+    "nodeId": "2:418"
+  },
+  {
+    "name": "send",
+    "nodeId": "2:422"
+  },
+  {
+    "name": "git-branch",
+    "nodeId": "2:428"
+  },
+  {
+    "name": "link",
+    "nodeId": "2:432"
+  },
+  {
+    "name": "columns-3",
+    "nodeId": "2:437"
+  },
+  {
+    "name": "list",
+    "nodeId": "2:445"
+  },
+  {
+    "name": "kanban",
+    "nodeId": "2:450"
+  },
+  {
+    "name": "arrow-left",
+    "nodeId": "2:454"
+  },
+  {
+    "name": "map-pin",
+    "nodeId": "2:458"
+  },
+  {
+    "name": "phone",
+    "nodeId": "2:461"
+  },
+  {
+    "name": "building",
+    "nodeId": "2:474"
+  },
+  {
+    "name": "circle-dot",
+    "nodeId": "2:478"
+  },
+  {
+    "name": "circle",
+    "nodeId": "2:481"
+  },
+  {
+    "name": "star",
+    "nodeId": "2:484"
+  },
+  {
+    "name": "sparkles",
+    "nodeId": "2:491"
+  },
+  {
+    "name": "box",
+    "nodeId": "2:496"
+  },
+  {
+    "name": "package",
+    "nodeId": "2:502"
+  },
+  {
+    "name": "banknote",
+    "nodeId": "2:507"
+  },
+  {
+    "name": "percent",
+    "nodeId": "2:512"
+  },
+  {
+    "name": "file-up",
+    "nodeId": "2:518"
+  },
+  {
+    "name": "gauge",
+    "nodeId": "2:522"
+  },
+  {
+    "name": "database",
+    "nodeId": "2:527"
+  },
+  {
+    "name": "network",
+    "nodeId": "2:534"
+  },
+  {
+    "name": "webhook",
+    "nodeId": "2:539"
+  },
+  {
+    "name": "key",
+    "nodeId": "2:544"
+  },
+  {
+    "name": "bot",
+    "nodeId": "2:552"
+  },
+  {
+    "name": "flag",
+    "nodeId": "2:556"
+  },
+  {
+    "name": "file-pen",
+    "nodeId": "2:561"
+  },
+  {
+    "name": "briefcase",
+    "nodeId": "2:565"
+  },
+  {
+    "name": "hand-coins",
+    "nodeId": "2:572"
+  },
+  {
+    "name": "handshake",
+    "nodeId": "2:579"
+  }
+]

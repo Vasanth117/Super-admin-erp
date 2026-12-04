@@ -1,67 +1,63 @@
 # Super Admin SaaS Backend — Implementation Plan
 
-## Architecture decision
+## Architecture
 
-The **College ERP** (`e:\ERPSYSTEM\backend`) already implements most platform capabilities:
+- **Super Admin API:** `e:\Super-admin-erp\backend` (port **8002**) — platform-only routes.
+- **Shared domain logic:** `e:\ERPSYSTEM\backend\app\modules\*` — single MongoDB schema with College ERP.
 
-| Milestone | ERP module(s) | Super Admin API |
-|-----------|---------------|-----------------|
-| 1. Platform identity & RBAC | `platform_identity`, `auth` | Exposed |
-| 2. Tenant registry & lifecycle | `tenants`, `lifecycle_*` | Exposed |
-| 3. Plans & catalog | `subscriptions`, `saas_catalog` (new) | Exposed |
-| 4. Entitlement engine | `subscriptions/enforcement` | ERP enforces; platform manages |
-| 5. Onboarding & provisioning | `tenants/provisioning_service` | Exposed |
-| 6. Subscription lifecycle | `subscriptions/service` | Exposed |
-| 7–8. Billing & payments | `subscriptions` (invoices, webhooks) | Extend incrementally |
-| 9. Renewals / upgrade / downgrade | `subscriptions/service` | Extend |
-| 10. Usage metering | `SubscriptionUsageMetric` | Extend reconciliation |
-| 11. White-label & domains | `configuration`, tenants domains | Exposed |
-| 12. Notifications | integrations + Celery | Extend |
-| **13. CRM & sales** | **`platform_crm` (new)** | Exposed |
-| 14–21. Contracts, support, ops, audit, analytics, demo | Partial in ERP | Incremental |
+## Milestone status (updated)
 
-`e:\Super-admin-erp\backend` is the **dedicated Super Admin API process** (port **8001** by default). It imports the shared `app` package from the ERP backend via `PYTHONPATH` so there is a single MongoDB schema and no duplicate business logic.
+| # | Area | Status |
+|---|------|--------|
+| 1 | Platform identity & RBAC | **Partial** — existing `platform_identity` + new permissions |
+| 2 | Tenant registry & lifecycle | **Partial** — existing; provisioning onboarding transition **fixed** |
+| 3 | Plans & catalog | **Partial** — subscriptions + `saas_catalog` + add-on models |
+| 4 | Entitlement engine | **Partial** — `platform_entitlements` resolver + Redis cache; ERP `enforcement` delegates |
+| 5 | Onboarding & provisioning | **Partial** — existing; triggered after verified platform payment |
+| 6 | Subscription lifecycle | **Partial** — existing service + `commercial_snapshot` on assign |
+| 7 | Billing | **Partial** — `platform_commerce` invoices, GST tax helper, credit notes, numbering |
+| 8 | Payments | **Partial** — offline verify, Razorpay **adapter** (needs env creds), reconciliation records |
+| 9 | Renewals / changes | **Partial** — existing + Celery overdue/expiry jobs |
+| 10 | Usage metering | **Partial** — existing metric model; aggregation jobs TBD |
+| 11 | White-label / domains | **Partial** — existing configuration modules |
+| 12 | Notifications | **Not complete** |
+| 13 | CRM | **Partial** — leads, demos, quotations, convert → tenant |
+| 14 | Contracts | **Partial** — `PlatformCommercialContract` from quotation |
+| 15 | SaaS helpdesk | **Partial** — `platform_helpdesk` tickets + internal/customer replies |
+| 16 | Support access | **Existing** in ERP `support_access` |
+| 17–21 | Ops, audit, demo, backup, dev APIs | **Partial / existing** |
+| 19 | Analytics | **Partial** — `platform_analytics` tenant/sub/revenue/sales/plan APIs |
+| 28 | Celery | **Partial** — `platform.jobs.check_overdue_invoices`, `check_subscription_expiry` |
 
-The **College ERP API** (port 8000) remains unchanged for institutional users; it continues to call `enforce_tenant_entitlements` / `assert_module_entitled` on protected routes.
+## Key new API prefixes (under `/api/v1/platform`)
 
-## API surface (Super Admin)
+| Prefix | Module |
+|--------|--------|
+| `/crm` | Sales CRM |
+| `/catalog` | ERP module catalog |
+| `/commerce` | Contracts, invoices, payments, **sale-pipeline** |
+| `/helpdesk` | Platform support tickets |
+| `/analytics` | SaaS BI aggregates |
 
-Base URL: `http://localhost:8001/api/v1`
+## Acceptance test
 
-| Prefix | Purpose |
-|--------|---------|
-| `/auth` | Login (platform users omit `tenant_code`) |
-| `/tenants` | College registration, onboarding, lifecycle |
-| `/platform` | Dashboard, operators, subscriptions, CRM, ops, security |
-| `/audit` | Platform audit (where routed) |
+`e:\Super-admin-erp\backend\tests\test_acceptance_sale_pipeline.py` — lead → quotation → contract → subscription → invoice → payment → entitlements.
 
-OpenAPI: `/docs` (non-production).
+Run:
 
-## Environment
+```powershell
+cd e:\ERPSYSTEM\backend
+$env:PYTHONPATH="e:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -m pytest e:\Super-admin-erp\backend\tests -q
+```
 
-Copy `backend/.env.example` to `backend/.env`. Point `MONGODB_URL`, `REDIS_URL`, and `RABBITMQ_URL` at the same stack as the ERP (`e:\ERPSYSTEM\docker-compose.yml`).
+## Still required for “full” master prompt
 
-## Milestone completion criteria
-
-A milestone is **complete** only when:
-
-1. Persistence models and indexes exist in MongoDB  
-2. Authorization checks use platform permissions  
-3. API schemas and routes are documented in OpenAPI  
-4. Automated tests pass (`pytest` from ERP backend with Super Admin tests symlinked or run from `Super-admin-erp/backend/tests`)
-
-## Current sprint (this change set)
-
-- [x] Super Admin API scaffold  
-- [x] Sales CRM: leads, activities, demos, quotations (pricing snapshots)  
-- [x] SaaS ERP module catalog API  
-- [x] CRM permissions and sales platform role  
-- [ ] Full acceptance scenario (§40) — multi-milestone; CRM is one step  
-
-## Next recommended milestones
-
-1. Commercial contracts linked to quotations  
-2. Invoice numbering series and GST tax configuration  
-3. Payment provider adapters (Razorpay boundary)  
-4. Entitlement cache (Redis) with invalidation  
-5. Celery jobs: renewal, usage aggregation, CRM follow-up reminders  
+- Notification templates & delivery automation
+- Full plan versioning UI/API (publish/archive/duplicate all pricing models)
+- Wire `assert_module_entitled` on **every** ERP router
+- SaaS demo-tenant lifecycle separate from college demo seed
+- Credit-note application to invoice balances
+- Payment webhook → `PlatformSaasInvoice` (today: subscription webhook + commerce offline path)
+- Comprehensive security/financial test matrix (§37)
+- Per-endpoint integration handbook (§38)
