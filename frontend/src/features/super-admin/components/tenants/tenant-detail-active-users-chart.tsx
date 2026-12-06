@@ -37,7 +37,7 @@ export function TenantDetailActiveUsersChart({
           .map((p, i) => `${i === 0 ? "M" : "L"} ${xAt(i)} ${yAt(p[key])}`)
           .join(" ");
 
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(maxY * t));
+  const yTickFractions = [0, 0.25, 0.5, 0.75, 1] as const;
 
   return (
     <div className={cn(saShell.card, "overflow-hidden")}>
@@ -60,10 +60,11 @@ export function TenantDetailActiveUsersChart({
           <p className="px-5 py-10 text-sm text-[#64748b]">No login activity in the last 30 days yet.</p>
         ) : (
           <svg viewBox={`0 0 ${w} ${h}`} className="min-w-[520px] w-full" role="img" aria-label={safe.title}>
-            {yTicks.map((tick) => {
+            {yTickFractions.map((fraction) => {
+              const tick = Math.round(maxY * fraction);
               const y = yAt(tick);
               return (
-                <g key={tick}>
+                <g key={fraction}>
                   <line x1={padL} x2={w - padR} y1={y} y2={y} stroke="#f1f5f9" strokeWidth={1} />
                   <text x={padL - 8} y={y + 4} textAnchor="end" className="fill-[#94a3b8] text-[10px]">
                     {tick >= 1000 ? `${Math.round(tick / 1000)}k` : tick}
@@ -75,7 +76,7 @@ export function TenantDetailActiveUsersChart({
             <path d={linePath("students")} fill="none" stroke="#2563eb" strokeWidth={2} strokeLinecap="round" />
             {points.map((p, i) => (
               <text
-                key={p.date_label}
+                key={`${i}-${p.date_label}`}
                 x={xAt(i)}
                 y={h - 8}
                 textAnchor="middle"

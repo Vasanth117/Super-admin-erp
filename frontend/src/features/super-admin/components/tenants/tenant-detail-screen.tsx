@@ -1,7 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleDot, Globe, MapPin, MoreHorizontal, Shield, User, X } from "lucide-react";
+import {
+  CalendarDays,
+  CircleDot,
+  Globe,
+  MapPin,
+  MoreHorizontal,
+  Shield,
+  UserRound,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
@@ -13,10 +23,7 @@ import {
   updateTenantMetadata,
 } from "@/features/super-admin/api/tenants-page";
 import { Shimmer, SkeletonCard } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
-import {
-  avatarColorForKey,
-  DotPill,
-} from "@/features/super-admin/components/dashboard/dashboard-table-ui";
+import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { StorageUsageBar } from "@/features/super-admin/components/tenants/storage-usage-bar";
 import { TenantsArchiveModal } from "@/features/super-admin/components/tenants/tenants-archive-modal";
 import { TenantDetailActiveUsersChart } from "@/features/super-admin/components/tenants/tenant-detail-active-users-chart";
@@ -24,7 +31,7 @@ import { TenantsSuspendModal } from "@/features/super-admin/components/tenants/t
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import type { TenantDetailPage } from "@/features/super-admin/types/tenant-detail-page";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -120,7 +127,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
   }
 
   const header = data.header;
-  const avatarBg = avatarColorForKey(header.tenant_id);
+  const avatarBg = "#1e293b";
 
   const tabBadge = (key: TabKey): number | null => {
     if (key === "modules") return data.module_count;
@@ -139,6 +146,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
         <TenantHeader
           header={header}
           avatarBg={avatarBg}
+          supportAccessHref={`/support-access?tenant_id=${encodeURIComponent(header.tenant_id)}`}
           onEdit={() => setEditOpen(true)}
           onChangePlan={() => setTab("subscription")}
         />
@@ -201,75 +209,120 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
   );
 }
 
+const tenantHeaderOutlineActionClass = cn(
+  buttonVariants({ variant: "outline", size: "lg" }),
+  "h-9 shrink-0 gap-2 whitespace-nowrap border-[#e8ecf2] bg-white px-3.5 text-sm font-medium text-[#0f172a] shadow-none hover:bg-[#f8fafc]",
+);
+
+const tenantHeaderPrimaryActionClass = cn(
+  buttonVariants({ variant: "default", size: "lg" }),
+  "h-9 shrink-0 whitespace-nowrap bg-[#2563eb] px-3.5 text-sm font-medium text-white shadow-none hover:bg-[#1d4ed8]",
+);
+
+function TenantHeaderMetaItem({
+  icon: Icon,
+  children,
+}: {
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <li className="inline-flex max-w-full items-center gap-1.5 text-xs text-[#64748b]">
+      <Icon className="size-3.5 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
+      <span className="truncate">{children}</span>
+    </li>
+  );
+}
+
 function TenantHeader({
   header,
   avatarBg,
+  supportAccessHref,
   onEdit,
   onChangePlan,
 }: {
   header: TenantDetailPage["header"];
   avatarBg: string;
+  supportAccessHref: string;
   onEdit: () => void;
   onChangePlan: () => void;
 }) {
+  const domainHref =
+    header.domain && !header.domain.startsWith("http")
+      ? `https://${header.domain}`
+      : header.domain;
+
+  const codeLabel = header.code_display?.trim() || header.code.toUpperCase().replace(/_/g, "-");
+
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-6">
       <div className="flex min-w-0 gap-4">
         <span
-          className="flex size-16 shrink-0 items-center justify-center rounded-full text-lg font-semibold text-white sm:size-[72px] sm:text-xl"
+          className="flex size-16 shrink-0 items-center justify-center rounded-2xl text-lg font-semibold text-white sm:size-[72px] sm:text-xl"
           style={{ backgroundColor: avatarBg }}
         >
           {header.avatar_initials}
         </span>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
             <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl">{header.name}</h1>
-            <DotPill label={header.status_label} tone={header.status_tone} />
-            {header.plan_label ? (
-              <DotPill label={header.plan_label} tone={header.plan_tone} variant="plan" />
-            ) : null}
-            <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#64748b]">
-              {header.environment_label}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <DotPill label={header.status_label} tone={header.status_tone} />
+              {header.plan_label ? (
+                <DotPill label={header.plan_label} tone={header.plan_tone} variant="plan" />
+              ) : null}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#64748b]">
+                <span className="size-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                {header.environment_label}
+              </span>
+            </div>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#64748b]">
-            <li className="inline-flex items-center gap-1.5">
-              <CircleDot className="size-3.5" aria-hidden />
-              {header.code}
-            </li>
+          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+            <TenantHeaderMetaItem icon={CircleDot}>{codeLabel}</TenantHeaderMetaItem>
             {header.location_line ? (
-              <li className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden />
-                {header.location_line}
-              </li>
+              <TenantHeaderMetaItem icon={MapPin}>{header.location_line}</TenantHeaderMetaItem>
             ) : null}
             {header.domain ? (
-              <li className="inline-flex items-center gap-1.5">
-                <Globe className="size-3.5" aria-hidden />
-                {header.domain}
-              </li>
+              <TenantHeaderMetaItem icon={Globe}>
+                {domainHref ? (
+                  <a
+                    href={domainHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#64748b] hover:text-[#2563eb] hover:underline"
+                  >
+                    {header.domain}
+                  </a>
+                ) : (
+                  header.domain
+                )}
+              </TenantHeaderMetaItem>
+            ) : null}
+            {header.customer_since ? (
+              <TenantHeaderMetaItem icon={CalendarDays}>{header.customer_since}</TenantHeaderMetaItem>
             ) : null}
           </ul>
-          {header.customer_since ? (
-            <p className="mt-1 text-xs text-[#94a3b8]">{header.customer_since}</p>
-          ) : null}
           {header.principal_line ? (
-            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[#64748b]">
-              <User className="size-3.5" aria-hidden />
-              {header.principal_line}
-            </p>
+            <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#64748b]">
+              <UserRound className="size-3.5 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
+              <span>{header.principal_line}</span>
+            </div>
           ) : null}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="h-9 border-[#e8ecf2]">
-          <Shield className="mr-2 size-4" />
+      <div
+        className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto lg:justify-self-end lg:overflow-visible"
+        role="toolbar"
+        aria-label="College actions"
+      >
+        <Link href={supportAccessHref} className={tenantHeaderOutlineActionClass}>
+          <Shield className="size-4" aria-hidden />
           Support access
-        </Button>
-        <Button type="button" variant="outline" className="h-9 border-[#e8ecf2]" onClick={onEdit}>
+        </Link>
+        <Button type="button" className={tenantHeaderOutlineActionClass} onClick={onEdit}>
           Edit
         </Button>
-        <Button type="button" className="h-9 bg-[#2563eb] hover:bg-[#1d4ed8]" onClick={onChangePlan}>
+        <Button type="button" className={tenantHeaderPrimaryActionClass} onClick={onChangePlan}>
           Change plan
         </Button>
       </div>
@@ -277,13 +330,48 @@ function TenantHeader({
   );
 }
 
+const DETAIL_METRIC_ORDER = [
+  "students",
+  "faculty",
+  "employees",
+  "modules",
+  "mrr",
+  "health_score",
+] as const;
+
+const DETAIL_METRIC_LABELS: Record<(typeof DETAIL_METRIC_ORDER)[number], string> = {
+  students: "Students",
+  faculty: "Faculty",
+  employees: "Employees",
+  modules: "Modules",
+  mrr: "MRR",
+  health_score: "Health score",
+};
+
+function orderDetailMetrics(metrics: TenantDetailPage["metrics"]) {
+  const byKey = new Map(metrics.map((m) => [m.key, m]));
+  return DETAIL_METRIC_ORDER.map((key) => {
+    const row = byKey.get(key);
+    return (
+      row ?? {
+        key,
+        label: DETAIL_METRIC_LABELS[key],
+        display_value: "—",
+      }
+    );
+  });
+}
+
 function MetricsRow({ metrics }: { metrics: TenantDetailPage["metrics"] }) {
+  const ordered = orderDetailMetrics(metrics);
   return (
-    <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#f1f5f9] pt-5 sm:grid-cols-3 lg:grid-cols-6">
-      {metrics.map((m) => (
-        <div key={m.key}>
-          <p className="text-lg font-bold tabular-nums text-[#0f172a] sm:text-xl">{m.display_value}</p>
-          <p className="text-xs text-[#94a3b8]">{m.label}</p>
+    <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#f1f5f9] pt-5 sm:grid-cols-3 lg:grid-cols-6">
+      {ordered.map((m) => (
+        <div key={m.key} className="min-w-0">
+          <p className="text-xs font-medium text-[#94a3b8]">{m.label}</p>
+          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0f172a] sm:text-[1.35rem]">
+            {m.display_value}
+          </p>
         </div>
       ))}
     </div>

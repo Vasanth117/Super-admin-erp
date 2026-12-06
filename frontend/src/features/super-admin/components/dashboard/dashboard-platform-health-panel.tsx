@@ -2,19 +2,19 @@
 
 import { useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Cpu, Database, Network, Server, Zap } from "lucide-react";
+import { Cpu, Database, HardDrive, Network, Server } from "lucide-react";
 
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { DashboardPanel } from "@/features/super-admin/components/dashboard/dashboard-panel-header";
 import type { ServiceHealthComponent } from "@/features/super-admin/types/platform-dashboard";
 import type { PlatformDashboardPage } from "@/features/super-admin/types/platform-dashboard-page";
 
-type HealthIconKey = "server" | "database" | "zap" | "network" | "cpu";
+type HealthIconKey = "server" | "database" | "cache" | "network" | "cpu";
 
 const ICONS: Record<HealthIconKey, LucideIcon> = {
   server: Server,
   database: Database,
-  zap: Zap,
+  cache: HardDrive,
   network: Network,
   cpu: Cpu,
 };
@@ -23,7 +23,7 @@ const HEALTH_META: Record<string, { label: string; icon_key: HealthIconKey }> = 
   api_gateway: { label: "API Gateway", icon_key: "server" },
   api_application: { label: "API Gateway", icon_key: "server" },
   mongodb: { label: "Database cluster", icon_key: "database" },
-  redis: { label: "Redis cache", icon_key: "zap" },
+  redis: { label: "Redis cache", icon_key: "cache" },
   rabbitmq: { label: "Message queue", icon_key: "network" },
   celery_workers: { label: "Background workers", icon_key: "cpu" },
 };
@@ -68,22 +68,46 @@ function statusPresentation(status: string): {
   };
 }
 
-function metaForKey(key: string): { label: string; icon_key: HealthIconKey } {
-  return (
-    HEALTH_META[key] ?? {
-      label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-      icon_key: "server",
-    }
-  );
+function normalizeHealthKey(key: string): string {
+  return key.trim().toLowerCase().replace(/\s+/g, "_");
 }
 
-/** Probe names from the API are authoritative for icon choice (avoids duplicate "server" icons). */
+function metaForKey(key: string): { label: string; icon_key: HealthIconKey } {
+  const normalized = normalizeHealthKey(key);
+  if (HEALTH_META[normalized]) {
+    return HEALTH_META[normalized];
+  }
+  if (normalized.includes("mongo") || normalized.includes("database")) {
+    return HEALTH_META.mongodb;
+  }
+  if (normalized.includes("redis") || normalized.includes("cache")) {
+    return HEALTH_META.redis;
+  }
+  if (normalized.includes("rabbit") || normalized.includes("queue") || normalized.includes("broker")) {
+    return HEALTH_META.rabbitmq;
+  }
+  if (normalized.includes("celery") || normalized.includes("worker")) {
+    return HEALTH_META.celery_workers;
+  }
+  if (normalized.includes("api") || normalized.includes("gateway")) {
+    return HEALTH_META.api_gateway;
+  }
+  return {
+    label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    icon_key: "server",
+  };
+}
+
+/** Map each probe to a distinct icon (key wins over generic API icon_key). */
 function iconKeyForRow(row: HealthRow): HealthIconKey {
-  const mapped = HEALTH_META[row.key];
-  if (mapped) return mapped.icon_key;
-  const candidate = row.icon_key as HealthIconKey;
+  const fromKey = metaForKey(row.key).icon_key;
+  if (HEALTH_META[normalizeHealthKey(row.key)]) {
+    return fromKey;
+  }
+  const legacy = row.icon_key === "zap" ? "cache" : row.icon_key;
+  const candidate = legacy as HealthIconKey;
   if (candidate && candidate in ICONS) return candidate;
-  return metaForKey(row.key).icon_key;
+  return fromKey;
 }
 
 export function resolveHealthComponents(
@@ -93,7 +117,7 @@ export function resolveHealthComponents(
   if (enriched && enriched.length > 0) {
     return enriched.map((row) => {
       const meta = metaForKey(row.key);
-      const icon_key = iconKeyForRow({ ...row, icon_key: row.icon_key });
+      const icon_key = iconKeyForRow(row);
       return {
         ...row,
         label: row.label || meta.label,

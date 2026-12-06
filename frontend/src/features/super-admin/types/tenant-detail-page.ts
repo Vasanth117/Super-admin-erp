@@ -20,6 +20,7 @@ export type TenantDetailPage = {
     tenant_id: string;
     name: string;
     code: string;
+    code_display?: string | null;
     avatar_initials: string;
     status_label: string;
     status_tone: string;
