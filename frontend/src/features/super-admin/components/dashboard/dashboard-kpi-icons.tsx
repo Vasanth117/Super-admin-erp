@@ -13,13 +13,19 @@ import {
   XCircle,
   CheckCircle2,
   Clock3,
+  Archive,
+  Activity,
 } from "lucide-react";
 
 const KPI_ICONS: Record<string, LucideIcon> = {
+  active: CheckCircle2,
+  trial: Clock3,
+  provisioning: Activity,
+  suspended: XCircle,
+  archived: Archive,
   total_colleges: Building2,
   active_colleges: CheckCircle2,
   trial_colleges: Clock3,
-  suspended: XCircle,
   students: GraduationCap,
   faculty: UserRound,
   employees: Briefcase,

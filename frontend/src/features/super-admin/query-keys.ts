@@ -6,5 +6,9 @@ export const superAdminQueryKeys = {
     ["super-admin", "dashboard-page", filters] as const,
   tenants: (filters: Record<string, string | number | undefined>) =>
     ["super-admin", "tenants", filters] as const,
+  tenantsPage: (filters: Record<string, string | number | null | undefined>) =>
+    ["super-admin", "tenants-page", filters] as const,
+  tenantDetailPage: (tenantId: string) =>
+    ["super-admin", "tenant-detail-page", tenantId] as const,
   currentUser: () => ["super-admin", "me"] as const,
 };

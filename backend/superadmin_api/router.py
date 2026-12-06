@@ -1,4 +1,7 @@
-"""Super Admin API — platform management routes only (no college ERP modules)."""
+"""Super Admin API — platform management routes only (no college ERP modules).
+
+Tenant detail page: workforce metrics, six KPIs, header metadata.
+"""
 
 from __future__ import annotations
 
