@@ -52,6 +52,12 @@ const STATUS_PILL: Record<string, { bg: string; text: string; dot: string }> = {
   scheduled: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#2563eb]" },
   published: { bg: "bg-[#ecfdf5]", text: "text-[#16a34a]", dot: "bg-[#22c55e]" },
   draft: { bg: "bg-[#f1f5f9]", text: "text-[#64748b]", dot: "bg-[#94a3b8]" },
+  provisioning: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#3b82f6]" },
+  suspended: { bg: "bg-[#fef2f2]", text: "text-[#dc2626]", dot: "bg-[#ef4444]" },
+  archived: { bg: "bg-[#f1f5f9]", text: "text-[#475569]", dot: "bg-[#64748b]" },
+  enabled: { bg: "bg-[#ecfdf5]", text: "text-[#16a34a]", dot: "bg-[#22c55e]" },
+  locked: { bg: "bg-[#fef2f2]", text: "text-[#dc2626]", dot: "bg-[#ef4444]" },
+  updated: { bg: "bg-[#f1f5f9]", text: "text-[#64748b]", dot: "bg-[#94a3b8]" },
 };
 
 export function DotPill({
@@ -86,16 +92,26 @@ export function CollegeCell({
   name,
   subtitle,
   initials,
+  href,
 }: {
   tenantId: string;
   name: string;
   subtitle?: string | null;
   initials: string;
+  href?: string;
 }) {
   const bg = avatarColorForKey(tenantId);
-  return (
+  const inner = (
     <CollegeIdentity bg={bg} initials={initials} name={name} subtitle={subtitle} />
   );
+  if (href) {
+    return (
+      <Link href={href} className="block min-w-0 rounded-md outline-offset-2 hover:opacity-95">
+        {inner}
+      </Link>
+    );
+  }
+  return inner;
 }
 
 function CollegeIdentity({

@@ -1,4 +1,7 @@
-"""Super Admin API — platform management routes only (no college ERP modules)."""
+"""Super Admin API — platform management routes only (no college ERP modules).
+
+Reload ERPSYSTEM/backend when platform aggregates change (scripts/run-api-dev.ps1).
+"""
 
 from __future__ import annotations
 
