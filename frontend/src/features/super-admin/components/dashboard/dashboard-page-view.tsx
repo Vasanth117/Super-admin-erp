@@ -68,7 +68,7 @@ function SectionHead({
 
 function KpiGrid({ kpis }: { kpis: PlatformDashboardPage["kpis"] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {kpis.map((kpi) => (
         <KpiCard key={kpi.key} kpi={kpi} />
       ))}
@@ -305,7 +305,7 @@ export function DashboardPageView({
   onMrrMonthsChange,
 }: DashboardPageViewProps) {
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-4 sm:space-y-5">
       <KpiGrid kpis={data.kpis} />
 
       <div className="grid gap-4 xl:grid-cols-3">

@@ -32,9 +32,9 @@ export function DashboardAnnouncementsPanel({
 
   return (
     <div className={cn(saShell.card, "overflow-hidden")}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1f5f9] px-5 py-3.5">
+      <div className="flex flex-col gap-3 border-b border-[#f1f5f9] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <h2 className="text-[15px] font-semibold text-[#0f172a]">Platform announcements</h2>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
             href="/notifications"
             className="text-xs font-medium text-[#2563eb] hover:underline"

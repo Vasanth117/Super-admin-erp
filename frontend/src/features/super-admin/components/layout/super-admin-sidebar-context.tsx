@@ -70,7 +70,7 @@ export function SuperAdminSidebarProvider({ children }: { children: ReactNode })
   }, []);
 
   const value = useMemo(
-  () => ({
+    () => ({
       collapsed,
       toggleCollapsed,
       mobileNavOpen,

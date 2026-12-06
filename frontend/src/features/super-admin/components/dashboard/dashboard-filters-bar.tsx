@@ -66,9 +66,11 @@ function FilterSelect({
 function CollegeSearchField({
   value,
   onChange,
+  className,
 }: {
   value: string;
   onChange: (next: string) => void;
+  className?: string;
 }) {
   const [draft, setDraft] = useState(value);
 
@@ -88,7 +90,12 @@ function CollegeSearchField({
   }, [draft, onChange, value]);
 
   return (
-    <label className="relative block w-full min-w-[200px] max-w-[280px] shrink-0 sm:flex-1 sm:max-w-[300px]">
+    <label
+      className={cn(
+        "relative block w-full min-w-0 sm:max-w-[300px] sm:flex-[1.2] lg:max-w-[280px]",
+        className,
+      )}
+    >
       <span className="sr-only">Search college</span>
       <Search
         className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#64748b]"
@@ -125,11 +132,18 @@ export function DashboardFiltersBar({
     : [3, 6, 12];
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-2.5 min-[520px]:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+      <CollegeSearchField
+        className="order-first min-[520px]:col-span-2 lg:order-last lg:col-span-1"
+        value={applied.college_search ?? ""}
+        onChange={(college_search) =>
+          onChange({ ...applied, college_search: college_search || null })
+        }
+      />
       <FilterSelect
         label="Period"
         withCalendar
-        widthClass="w-[172px]"
+        widthClass="w-full lg:w-[172px]"
         value={String(applied.months)}
         onChange={(months) => onChange({ ...applied, months: Number(months) })}
         options={periodChoices.map((m) => ({
@@ -139,7 +153,7 @@ export function DashboardFiltersBar({
       />
       <FilterSelect
         label="Plan"
-        widthClass="w-[132px]"
+        widthClass="w-full lg:w-[132px]"
         value={applied.plan_code ?? ""}
         onChange={(plan_code) => onChange({ ...applied, plan_code: plan_code || null })}
         options={[
@@ -149,7 +163,7 @@ export function DashboardFiltersBar({
       />
       <FilterSelect
         label="Tenant status"
-        widthClass="w-[152px]"
+        widthClass="w-full lg:w-[152px]"
         value={applied.tenant_status ?? ""}
         onChange={(tenant_status) =>
           onChange({ ...applied, tenant_status: tenant_status || null })
@@ -164,7 +178,7 @@ export function DashboardFiltersBar({
       />
       <FilterSelect
         label="Region"
-        widthClass="w-[136px]"
+        widthClass="w-full lg:w-[136px]"
         value={applied.region ?? ""}
         onChange={(region) => onChange({ ...applied, region: region || null })}
         options={[
@@ -174,7 +188,7 @@ export function DashboardFiltersBar({
       />
       <FilterSelect
         label="Institution type"
-        widthClass="w-[184px]"
+        widthClass="w-full min-[520px]:col-span-2 lg:col-span-1 lg:w-[184px]"
         value={applied.institution_type ?? ""}
         onChange={(institution_type) =>
           onChange({ ...applied, institution_type: institution_type || null })
@@ -183,12 +197,6 @@ export function DashboardFiltersBar({
           { value: "", label: "All institution types" },
           ...options.institution_types.map((t) => ({ value: t, label: t })),
         ]}
-      />
-      <CollegeSearchField
-        value={applied.college_search ?? ""}
-        onChange={(college_search) =>
-          onChange({ ...applied, college_search: college_search || null })
-        }
       />
     </div>
   );
