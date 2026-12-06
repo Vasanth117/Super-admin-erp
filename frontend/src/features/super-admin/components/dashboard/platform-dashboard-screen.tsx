@@ -2,52 +2,59 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 
+import { fetchPlatformDashboardPage } from "@/features/super-admin/api/platform-dashboard-page";
+import { normalizePlatformDashboardPage } from "@/features/super-admin/api/normalize-platform-dashboard-page";
+import { DashboardFiltersBar } from "@/features/super-admin/components/dashboard/dashboard-filters-bar";
+import { DashboardPageSkeleton } from "@/features/super-admin/components/dashboard/dashboard-page-skeleton";
+import { DashboardPageView } from "@/features/super-admin/components/dashboard/dashboard-page-view";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
-import { fetchPlatformDashboard } from "@/features/super-admin/api/platform-dashboard";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
+import {
+  defaultDashboardFilters,
+  type DashboardAppliedFilters,
+} from "@/features/super-admin/types/dashboard-filters";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import { Button } from "@/components/ui/button";
 
-function MetricCard({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string | number;
-  sub?: string;
-}) {
-  return (
-    <div className={`${saShell.card} flex min-h-[147px] flex-col justify-between p-4`}>
-      <p className="text-[12px] font-medium uppercase tracking-wide text-[#94a3b8]">{label}</p>
-      <div>
-        <p className="text-[28px] font-bold tracking-tight text-[#0f172a]">{value}</p>
-        {sub ? <p className="text-xs text-[#64748b]">{sub}</p> : null}
-      </div>
-    </div>
-  );
+function greetingPrefix(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 export function PlatformDashboardScreen() {
   const { data: user } = useCurrentUser();
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: superAdminQueryKeys.dashboard({}),
-    queryFn: () => fetchPlatformDashboard(),
+  const [filters, setFilters] = useState<DashboardAppliedFilters>(defaultDashboardFilters);
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+    queryKey: superAdminQueryKeys.dashboardPage(filters),
+    queryFn: () => fetchPlatformDashboardPage(filters),
   });
 
-  const greetingName = user?.full_name?.split(" ")?.[0] ?? "there";
+  const page = useMemo(
+    () => (data ? normalizePlatformDashboardPage(data) : null),
+    [data],
+  );
+
+  const showSkeleton = isLoading || (isFetching && !data);
+
+  const greetingName = user?.full_name?.split(/\s+/)?.[0] ?? "there";
+  const institutionCount = page?.institution_count;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0f172a]">
-            Good morning, {greetingName}
+            {greetingPrefix()}, {greetingName}
           </h1>
-          <p className="mt-1 text-sm text-[#64748b]">
-            Here is how the College ERP platform is performing across tenants, revenue, and
-            operations.
+          <p className="mt-1 max-w-2xl text-sm text-[#64748b]">
+            {institutionCount != null
+              ? `Here is how the College ERP platform is performing across ${institutionCount.toLocaleString()} institutions today.`
+              : "Here is how the College ERP platform is performing across tenants, revenue, and operations."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -63,49 +70,51 @@ export function PlatformDashboardScreen() {
         </div>
       </div>
 
-      {isLoading ? (
-        <p className="text-sm text-[#64748b]">Loading platform metrics…</p>
-      ) : null}
+      <DashboardFiltersBar
+        applied={filters}
+        options={
+          page?.filter_options ?? {
+            period_months: [3, 6, 12],
+            growth_years: [new Date().getFullYear()],
+            plans: [],
+            tenant_statuses: [],
+            regions: [],
+            institution_types: [],
+          }
+        }
+        onChange={setFilters}
+      />
 
       {isError ? (
-        <DashboardError error={error} onRetry={() => void refetch()} />
+        <ExportErrorBlock error={error} onRetry={() => void refetch()} />
       ) : null}
 
-      {data ? (
-        <>
-          <DashboardMetricGrid data={data} />
-          <DashboardAlerts
-            alerts={data.critical_alerts}
-            activities={data.recent_admin_activities}
-          />
-        </>
+      {showSkeleton ? <DashboardPageSkeleton /> : null}
+
+      {page && !showSkeleton ? (
+        <DashboardPageView
+          data={page}
+          growthYear={filters.growth_year ?? page.applied_filters.growth_year ?? new Date().getFullYear()}
+          growthYearOptions={
+            page.filter_options.growth_years?.length
+              ? page.filter_options.growth_years
+              : [new Date().getFullYear()]
+          }
+          onGrowthYearChange={(growth_year) => setFilters((prev) => ({ ...prev, growth_year }))}
+          mrrMonths={filters.months}
+          mrrMonthOptions={
+            page.filter_options.period_months?.length
+              ? page.filter_options.period_months
+              : [3, 6, 12]
+          }
+          onMrrMonthsChange={(months) => setFilters((prev) => ({ ...prev, months }))}
+        />
       ) : null}
     </div>
   );
 }
 
-function DashboardMetricGrid({
-  data,
-}: {
-  data: Awaited<ReturnType<typeof fetchPlatformDashboard>>;
-}) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-      <MetricCard label="Total colleges" value={data.tenant_counts.total_registered} />
-      <MetricCard label="Active" value={data.tenant_counts.active} />
-      <MetricCard label="Onboarding" value={data.tenant_counts.onboarding} />
-      <MetricCard label="Provisioning" value={data.tenant_counts.provisioning} />
-      <MetricCard label="Suspended" value={data.tenant_counts.suspended} />
-      <MetricCard
-        label="API health"
-        value={data.api_health.overall}
-        sub={`${data.api_health.components.length} components`}
-      />
-    </div>
-  );
-}
-
-function DashboardError({
+function ExportErrorBlock({
   error,
   onRetry,
 }: {
@@ -119,56 +128,6 @@ function DashboardError({
       <Button type="button" variant="outline" className="mt-3 h-8" onClick={onRetry}>
         Retry
       </Button>
-    </div>
-  );
-}
-
-function DashboardAlerts({
-  alerts,
-  activities,
-}: {
-  alerts: Array<{ id: string; title: string; message: string; severity: string }>;
-  activities: Array<{ id: string; action: string; created_at: string }>;
-}) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <section className={saShell.card}>
-        <h2 className="border-b border-[#f1f5f9] px-5 py-3.5 text-sm font-semibold text-[#0f172a]">
-          Critical alerts
-        </h2>
-        <div className="divide-y divide-[#f1f5f9] px-5">
-          {alerts.length === 0 ? (
-            <p className="py-4 text-sm text-[#64748b]">No critical alerts.</p>
-          ) : (
-            alerts.slice(0, 6).map((alert) => (
-              <article key={alert.id} className="py-3">
-                <p className="text-sm font-medium text-[#0f172a]">{alert.title}</p>
-                <p className="mt-0.5 text-xs text-[#64748b]">{alert.message}</p>
-                <p className="mt-1 text-[11px] uppercase text-[#94a3b8]">{alert.severity}</p>
-              </article>
-            ))
-          )}
-        </div>
-      </section>
-      <section className={saShell.card}>
-        <h2 className="border-b border-[#f1f5f9] px-5 py-3.5 text-sm font-semibold text-[#0f172a]">
-          Recent platform activity
-        </h2>
-        <ul className="divide-y divide-[#f1f5f9] px-5">
-          {activities.length === 0 ? (
-            <li className="py-4 text-sm text-[#64748b]">No recent activity.</li>
-          ) : (
-            activities.slice(0, 8).map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span className="text-[#0f172a]">{item.action}</span>
-                <time className="shrink-0 text-xs text-[#94a3b8]">
-                  {new Date(item.created_at).toLocaleString()}
-                </time>
-              </li>
-            ))
-          )}
-        </ul>
-      </section>
     </div>
   );
 }

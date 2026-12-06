@@ -97,3 +97,55 @@
     );
   }
 }
+
+@keyframes sa-shimmer-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Skeleton placeholder block — solid base + moving highlight (reads clearly on white cards). */
+.sa-shimmer-bone {
+  position: relative;
+  overflow: hidden;
+  background-color: #e4eaf2;
+}
+
+.sa-shimmer-bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 255, 255, 0.35) 46%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.35) 54%,
+    transparent 62%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: sa-shimmer-sheen 1.5s ease-in-out infinite;
+  animation-delay: var(--shimmer-delay, 0ms);
+  will-change: transform;
+}
+
+.sa-shimmer-bone.sa-shimmer-muted {
+  background-color: #edf1f7;
+}
+
+.sa-shimmer-bone.sa-shimmer-chart {
+  background-color: #e8edf4;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-shimmer-bone::after {
+    animation: none;
+    opacity: 0;
+  }
+}

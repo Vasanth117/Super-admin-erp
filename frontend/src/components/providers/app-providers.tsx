@@ -37,7 +37,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       {children}
       <Toaster richColors closeButton position="top-right" />
       {showQueryDevtools ? (
-        <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+        <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />
       ) : null}
     </QueryClientProvider>
   );
