@@ -45,13 +45,13 @@ export type SuperAdminNavGroup = {
 /** Mirrors Figma `Sidebar / Expanded` (node `4:252`). */
 export const superAdminNavigation: SuperAdminNavGroup[] = [
   {
-    label: "Platform overview",
+    label: "Overview",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     ],
   },
   {
-    label: "Institution management",
+    label: "Institution",
     items: [
       { label: "Colleges / Tenants", href: "/tenants", icon: Building2 },
       { label: "Onboarding", href: "/onboarding", icon: ClipboardList },
@@ -59,7 +59,7 @@ export const superAdminNavigation: SuperAdminNavGroup[] = [
     ],
   },
   {
-    label: "Sales & commercial",
+    label: "Commercial",
     items: [
       { label: "Leads & CRM", href: "/crm", icon: Users },
       { label: "Subscription plans", href: "/plans", icon: Package },
@@ -70,7 +70,7 @@ export const superAdminNavigation: SuperAdminNavGroup[] = [
     ],
   },
   {
-    label: "Platform administration",
+    label: "Administration",
     items: [
       { label: "Platform users", href: "/users", icon: UserCog },
       { label: "Branding & domains", href: "/branding", icon: Palette },
@@ -89,7 +89,7 @@ export const superAdminNavigation: SuperAdminNavGroup[] = [
     ],
   },
   {
-    label: "Security & governance",
+    label: "Security",
     items: [
       { label: "Security", href: "/security", icon: Shield },
       { label: "Controlled support access", href: "/support-access", icon: KeyRound },

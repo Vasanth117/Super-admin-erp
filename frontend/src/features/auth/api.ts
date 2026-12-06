@@ -12,6 +12,7 @@ import {
   clearSessionIndicatorCookie,
   setSessionIndicatorCookie,
 } from "@/lib/auth/session-client";
+import { AuthApiError } from "@/features/auth/auth-api-error";
 import type { AuthUser, LoginInput, TokenPair } from "@/lib/auth/types";
 
 async function fetchCurrentUserViaBff(): Promise<AuthUser> {
@@ -46,6 +47,9 @@ async function fetchCurrentUserViaBff(): Promise<AuthUser> {
       (response.status === 401
         ? "Your session expired. Please sign in again."
         : "Could not load your profile.");
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.location.assign("/login/session-expired");
+    }
     throw new Error(message);
   }
 
@@ -98,12 +102,15 @@ async function loginViaBff(input: LoginInput): Promise<{
   }
 
   if (!response.ok || !payload.access_token) {
-    throw new Error(
+    const message =
       payload.message ??
-        (response.status === 401
-          ? "Invalid email, password, or college code."
-          : "Could not sign in. Please try again."),
-    );
+      (response.status === 401
+        ? "Invalid email or password."
+        : "Could not sign in. Please try again.");
+    throw new AuthApiError(message, {
+      code: (payload as { code?: string }).code,
+      status: response.status,
+    });
   }
 
   return {

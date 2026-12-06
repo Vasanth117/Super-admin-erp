@@ -87,11 +87,13 @@ export async function POST(request: Request) {
     let message =
       envelope?.error?.message ??
       "Invalid credentials or tenant configuration";
-    if (
-      upstream.status === 401 &&
-      envelope?.error?.code === "INVALID_CREDENTIALS"
-    ) {
+    if (upstream.status === 401 && envelope?.error?.code === "INVALID_CREDENTIALS") {
       message = "Invalid email or password.";
+    }
+    if (upstream.status === 403 && envelope?.error?.code === "ACCOUNT_SUSPENDED") {
+      message =
+        envelope.error.message ??
+        "This platform operator account is suspended.";
     }
     return NextResponse.json(
       {
