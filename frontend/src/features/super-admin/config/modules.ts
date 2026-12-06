@@ -1,0 +1,186 @@
+export type SuperAdminModuleId =
+  | "onboarding"
+  | "lifecycle"
+  | "crm"
+  | "plans"
+  | "entitlements"
+  | "billing"
+  | "payments"
+  | "contracts"
+  | "users"
+  | "branding"
+  | "configuration"
+  | "integrations"
+  | "api-developer"
+  | "monitoring"
+  | "incidents"
+  | "helpdesk"
+  | "backup"
+  | "security"
+  | "support-access"
+  | "audit"
+  | "compliance"
+  | "notifications"
+  | "analytics"
+  | "demo"
+  | "settings";
+
+export type ModuleWorkbenchMeta = {
+  title: string;
+  description: string;
+  figmaPage: string;
+  apiHints: string[];
+};
+
+export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = {
+  onboarding: {
+    title: "College onboarding & provisioning",
+    description: "Registration, verification, provisioning jobs, and admin invitations.",
+    figmaPage: "05 – College Onboarding & Provisioning",
+    apiHints: ["/tenants/register", "/tenants/{id}/onboarding", "/tenants/{id}/provisioning/*"],
+  },
+  lifecycle: {
+    title: "Tenant lifecycle",
+    description: "Suspend, reactivate, and track lifecycle operations.",
+    figmaPage: "06 – Tenant Lifecycle Management",
+    apiHints: ["/platform/lifecycle/operations/pending", "/tenants/{id}/activity"],
+  },
+  crm: {
+    title: "Leads & CRM",
+    description: "Pipeline, demos, quotations, and lead conversion.",
+    figmaPage: "07 – CRM & College Leads",
+    apiHints: ["/platform/crm/leads", "/platform/crm/leads/{id}/quotations"],
+  },
+  plans: {
+    title: "Subscription plans",
+    description: "Plan catalog, pricing, publication, and versioning.",
+    figmaPage: "08 – Subscription Plans",
+    apiHints: ["/platform/catalog/plans"],
+  },
+  entitlements: {
+    title: "Module entitlements",
+    description: "ERP modules, features, and subscription overrides.",
+    figmaPage: "09 – Module & Feature Entitlements",
+    apiHints: ["/platform/catalog/modules", "/platform/entitlements/*"],
+  },
+  billing: {
+    title: "Billing & invoices",
+    description: "SaaS invoices, credit notes, and adjustments.",
+    figmaPage: "10 – Subscription Billing & Invoicing",
+    apiHints: ["/platform/commerce/invoices"],
+  },
+  payments: {
+    title: "Payments & revenue",
+    description: "Transactions, reconciliation, and refunds.",
+    figmaPage: "11 – Payments & Revenue",
+    apiHints: ["/platform/commerce/payments"],
+  },
+  contracts: {
+    title: "Contracts & renewals",
+    description: "Commercial agreements from accepted quotations.",
+    figmaPage: "12 – Contracts & Renewals",
+    apiHints: ["/platform/commerce/contracts"],
+  },
+  users: {
+    title: "Platform users & access",
+    description: "Operators, roles, permissions, and sessions.",
+    figmaPage: "13 – Platform User & Access Management",
+    apiHints: ["/platform/operators", "/platform/roles"],
+  },
+  branding: {
+    title: "Branding & white label",
+    description: "Logos, colors, and custom domains.",
+    figmaPage: "14 – Branding & White Label",
+    apiHints: ["/platform/configuration/branding", "/platform/domains"],
+  },
+  configuration: {
+    title: "Platform configuration",
+    description: "Global providers and platform settings.",
+    figmaPage: "15 – Platform Configuration",
+    apiHints: ["/platform/configuration/*"],
+  },
+  integrations: {
+    title: "Integrations",
+    description: "Provider health and connection status.",
+    figmaPage: "16 – Integration & Provider Management",
+    apiHints: ["/platform/integrations"],
+  },
+  "api-developer": {
+    title: "API & developer",
+    description: "API clients, keys, webhooks, and usage.",
+    figmaPage: "17 – API & Developer Management",
+    apiHints: ["/platform/developer/*"],
+  },
+  monitoring: {
+    title: "Monitoring",
+    description: "Service health, workers, and tenant health summary.",
+    figmaPage: "18 – Platform Monitoring & Infrastructure",
+    apiHints: ["/platform/dashboard/service-health", "/platform/ops/*"],
+  },
+  incidents: {
+    title: "Incidents & maintenance",
+    description: "Incident timeline and planned maintenance.",
+    figmaPage: "19 – Incidents & Maintenance",
+    apiHints: ["/platform/ops/incidents"],
+  },
+  helpdesk: {
+    title: "Support & helpdesk",
+    description: "Platform support tickets and SLAs.",
+    figmaPage: "25 – Support & Helpdesk",
+    apiHints: ["/platform/helpdesk/tickets"],
+  },
+  backup: {
+    title: "Backup & recovery",
+    description: "Backup jobs, restore requests, and retention.",
+    figmaPage: "23 – Backup & Disaster Recovery",
+    apiHints: ["/platform/data-governance/*"],
+  },
+  security: {
+    title: "Security & governance",
+    description: "Security events and privileged actions.",
+    figmaPage: "20 – Security & Access Governance",
+    apiHints: ["/platform/security/*"],
+  },
+  "support-access": {
+    title: "Controlled support access",
+    description: "Time-bound tenant access requests and approvals.",
+    figmaPage: "21 – Controlled Tenant Support Access",
+    apiHints: ["/platform/support-access/*"],
+  },
+  audit: {
+    title: "Audit logs",
+    description: "Platform audit trail and exports.",
+    figmaPage: "22 – Audit & Activity Management",
+    apiHints: ["/audit/events"],
+  },
+  compliance: {
+    title: "Policies & compliance",
+    description: "Compliance policies and attestations.",
+    figmaPage: "27 – Policies & Compliance",
+    apiHints: ["/platform/compliance/*"],
+  },
+  notifications: {
+    title: "Notifications & announcements",
+    description: "Templates, delivery, and tenant announcements.",
+    figmaPage: "24 – Platform Notifications & Announcements",
+    apiHints: ["Backend notification automation — see IMPLEMENTATION_PLAN.md"],
+  },
+  analytics: {
+    title: "Business intelligence",
+    description: "Revenue, growth, churn, and adoption analytics.",
+    figmaPage: "26 – Platform Analytics & Business Intelligence",
+    apiHints: ["/platform/analytics/*"],
+  },
+  demo: {
+    title: "Demo mode management",
+    description: "Demo tenants, expiry, and conversion.",
+    figmaPage: "28 – Demo Mode Management",
+    apiHints: ["/platform/demo/*"],
+  },
+  settings: {
+    title: "Global settings",
+    description: "Billing defaults, trials, security, and retention.",
+    figmaPage: "29 – Global Settings & System States",
+    apiHints: ["/platform/configuration/settings"],
+  },
+};

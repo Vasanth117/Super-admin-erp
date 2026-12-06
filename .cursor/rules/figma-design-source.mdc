@@ -1,0 +1,38 @@
+---
+description: Official Figma source for College ERP Super Admin UI
+alwaysApply: true
+---
+
+# Figma design source
+
+**Product:** College ERP – Super Admin Platform Management
+
+**Design file (canonical):**
+https://www.figma.com/design/S0D99ljzxusLTWVMcRQH9l/College-ERP-%E2%80%93-Super-Admin-Platform-Management
+
+| Field | Value |
+|-------|--------|
+| File key | `S0D99ljzxusLTWVMcRQH9l` |
+| Default page in link | `01 – Design System` (`node-id=2-2` → `2:2`) |
+
+## Design specs (from file)
+
+- **Font:** Inter
+- **Layout grid:** 1440px canvas; sidebar **250px**; top bar **72px**
+- **Icons:** Lucide, 24px, 2px stroke
+- **Scale:** ~31 pages, 110+ screens, 5 breakpoints; Auto Layout components; interactive prototype (v1.0)
+
+## Implementation rules
+
+When building or changing **frontend / UI** for this repo:
+
+1. Use the Figma MCP (`user-figma`): `create_session` with file key `S0D99ljzxusLTWVMcRQH9l`, then `get_design_context` for the target screen’s `node-id` (URL `node-id=A-B` → `A:B`).
+2. Load **figma-design-to-code** skill before `get_design_context`.
+3. Match layout, spacing, and components from the design system page before one-off screen styling.
+4. Prefer **lucide-react** (or project icon setup) aligned with the Lucide icons in Figma.
+5. Backend work in `backend/` does not need Figma unless API shapes are driven by UI forms in the file.
+
+## Related docs
+
+- `FIGMA.md` — quick links and node reference
+- `IMPLEMENTATION_PLAN.md` — backend milestones for Super Admin API
