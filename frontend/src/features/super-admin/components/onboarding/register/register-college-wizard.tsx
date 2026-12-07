@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -58,6 +58,7 @@ export function RegisterCollegeStartScreen() {
 
 export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<RegistrationDraft["data"]>({});
@@ -85,9 +86,13 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   useEffect(() => {
     if (draftQuery.data) {
       setFormData(draftQuery.data.data ?? {});
-      setStep(draftQuery.data.current_step || 1);
+      const fromUrl = Number(searchParams.get("step"));
+      const fromDraft = draftQuery.data.current_step || 1;
+      const resolved =
+        Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 8 ? Math.floor(fromUrl) : fromDraft;
+      setStep(resolved);
     }
-  }, [draftQuery.data]);
+  }, [draftQuery.data, searchParams]);
 
   const summary = draftQuery.data?.summary ?? {
     college_name: null,

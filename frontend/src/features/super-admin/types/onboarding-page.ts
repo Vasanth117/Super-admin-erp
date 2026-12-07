@@ -11,6 +11,7 @@ export type OnboardingActiveRow = {
   plan_label: string;
   plan_tone: string;
   current_step_label: string;
+  wizard_current_step?: number | null;
   progress_percent: number;
   owner_user_id: string | null;
   owner_name: string | null;

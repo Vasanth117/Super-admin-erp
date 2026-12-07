@@ -118,11 +118,15 @@ export function OnboardingListScreen() {
                 </tr>
               ) : (
                 page?.rows.map((row) => {
-                  const isDraft = row.row_type === "registration_draft" && row.registration_draft_id;
-                  const rowKey = row.registration_draft_id ?? row.tenant_id;
-                  const collegeHref = isDraft
-                    ? `/onboarding/register/${encodeURIComponent(row.registration_draft_id!)}`
-                    : `/tenants/${row.tenant_id}?tab=overview`;
+                  const draftId = row.registration_draft_id;
+                  const isDraft = Boolean(draftId) || row.row_type === "registration_draft";
+                  const rowKey = draftId ?? row.tenant_id;
+                  const step = row.wizard_current_step ?? 1;
+                  const collegeHref = isDraft && draftId
+                    ? `/onboarding/register/${encodeURIComponent(draftId)}?step=${step}`
+                    : isDraft
+                      ? "/onboarding/register"
+                      : `/tenants/${row.tenant_id}?tab=overview`;
 
                   return (
                   <tr key={rowKey} className="hover:bg-[#fafbfc]">
