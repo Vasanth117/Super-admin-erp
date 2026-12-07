@@ -82,6 +82,21 @@ export type TenantMetadataUpdate = {
   name?: string;
   institution_email?: string | null;
   contact_phone?: string | null;
+  institution_type?: string;
+  timezone?: string;
+  address?: {
+    line1: string;
+    line2?: string | null;
+    city: string;
+    state: string;
+    country: string;
+    postal_code?: string | null;
+  };
+  academic_settings?: {
+    default_academic_year_label?: string | null;
+    grading_scheme?: string | null;
+    metadata?: Record<string, string | null | undefined>;
+  };
 };
 
 export async function updateTenantMetadata(

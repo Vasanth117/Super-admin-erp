@@ -9,7 +9,6 @@ import {
   MoreHorizontal,
   Shield,
   UserRound,
-  X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +27,10 @@ import { StorageUsageBar } from "@/features/super-admin/components/tenants/stora
 import { TenantsArchiveModal } from "@/features/super-admin/components/tenants/tenants-archive-modal";
 import { TenantDetailActiveUsersChart } from "@/features/super-admin/components/tenants/tenant-detail-active-users-chart";
 import { TenantDetailModuleIcon } from "@/features/super-admin/components/tenants/tenant-detail-module-icon";
+import { TenantDetailBillingPanel } from "@/features/super-admin/components/tenants/tenant-detail-billing-panel";
+import { TenantDetailUsagePanel } from "@/features/super-admin/components/tenants/tenant-detail-usage-panel";
+import { TenantDetailUsersPanel } from "@/features/super-admin/components/tenants/tenant-detail-users-panel";
+import { TenantEditCollegeDrawer } from "@/features/super-admin/components/tenants/tenant-edit-college-drawer";
 import { TenantsSuspendModal } from "@/features/super-admin/components/tenants/tenants-suspend-modal";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -37,8 +40,6 @@ import {
   type TenantDetailPage,
 } from "@/features/super-admin/types/tenant-detail-page";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 const TAB_KEYS = [
@@ -136,18 +137,19 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
 
   const tabBadge = (key: TabKey): number | null => {
     if (key === "modules") return data.module_count;
+    if (key === "users") return data.user_count ?? null;
     if (key === "billing") return data.billing_open_count;
     if (key === "support") return data.support_open_count;
     return null;
   };
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="min-w-0 space-y-4">
       <Link href="/tenants" className="inline-block text-sm font-medium text-[#2563eb] hover:underline">
         ← Colleges / Tenants
       </Link>
 
-      <div className={cn(saShell.card, "p-4 sm:p-6")}>
+      <div className={cn(saShell.card, "p-3 sm:p-4")}>
         <TenantHeader
           header={header}
           avatarBg={avatarBg}
@@ -171,15 +173,15 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
           summary={data.modules_summary ?? DEFAULT_TENANT_MODULES_SUMMARY}
         />
       ) : null}
+      {activeTab === "users" ? <TenantDetailUsersPanel tenantId={header.tenant_id} /> : null}
+      {activeTab === "billing" ? <TenantDetailBillingPanel tenantId={header.tenant_id} /> : null}
+      {activeTab === "usage" ? <TenantDetailUsagePanel tenantId={header.tenant_id} /> : null}
       {activeTab === "audit" ? <AuditPanel rows={data.audit_log} /> : null}
-      {["users", "billing", "usage", "domains", "support"].includes(activeTab) ? (
-        <PlaceholderPanel tab={activeTab} />
-      ) : null}
+      {["domains", "support"].includes(activeTab) ? <PlaceholderPanel tab={activeTab} /> : null}
 
-      {editOpen ? (
-        <EditCollegeDrawer
-          name={header.name}
-          email={header.principal_line}
+      {editOpen && data.edit_form ? (
+        <TenantEditCollegeDrawer
+          form={data.edit_form}
           onClose={() => setEditOpen(false)}
           onSave={async (payload) => {
             await updateTenantMetadata(tenantId, payload);
@@ -221,13 +223,13 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
 }
 
 const tenantHeaderOutlineActionClass = cn(
-  buttonVariants({ variant: "outline", size: "lg" }),
-  "h-9 shrink-0 gap-2 whitespace-nowrap border-[#e8ecf2] bg-white px-3.5 text-sm font-medium text-[#0f172a] shadow-none hover:bg-[#f8fafc]",
+  buttonVariants({ variant: "outline", size: "sm" }),
+  "h-8 shrink-0 gap-1.5 whitespace-nowrap border-[#e8ecf2] bg-white px-2.5 text-xs font-medium text-[#0f172a] shadow-none hover:bg-[#f8fafc]",
 );
 
 const tenantHeaderPrimaryActionClass = cn(
-  buttonVariants({ variant: "default", size: "lg" }),
-  "h-9 shrink-0 whitespace-nowrap bg-[#2563eb] px-3.5 text-sm font-medium text-white shadow-none hover:bg-[#1d4ed8]",
+  buttonVariants({ variant: "default", size: "sm" }),
+  "h-8 shrink-0 whitespace-nowrap bg-[#2563eb] px-2.5 text-xs font-medium text-white shadow-none hover:bg-[#1d4ed8]",
 );
 
 function TenantHeaderMetaItem({
@@ -238,8 +240,8 @@ function TenantHeaderMetaItem({
   children: ReactNode;
 }) {
   return (
-    <li className="inline-flex max-w-full items-center gap-1.5 text-xs text-[#64748b]">
-      <Icon className="size-3.5 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
+    <li className="inline-flex max-w-full items-center gap-1 text-[11px] leading-snug text-[#64748b]">
+      <Icon className="size-3 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
       <span className="truncate">{children}</span>
     </li>
   );
@@ -266,18 +268,18 @@ function TenantHeader({
   const codeLabel = header.code_display?.trim() || header.code.toUpperCase().replace(/_/g, "-");
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-6">
-      <div className="flex min-w-0 gap-4">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-4">
+      <div className="flex min-w-0 gap-3">
         <span
-          className="flex size-16 shrink-0 items-center justify-center rounded-2xl text-lg font-semibold text-white sm:size-[72px] sm:text-xl"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white sm:size-14 sm:text-base"
           style={{ backgroundColor: avatarBg }}
         >
           {header.avatar_initials}
         </span>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-            <h1 className="text-xl font-bold text-[#0f172a] sm:text-2xl">{header.name}</h1>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 className="text-lg font-bold leading-snug text-[#0f172a] sm:text-xl">{header.name}</h1>
+            <div className="flex flex-wrap items-center gap-1.5">
               <DotPill label={header.status_label} tone={header.status_tone} />
               {header.plan_label ? (
                 <DotPill label={header.plan_label} tone={header.plan_tone} variant="plan" />
@@ -288,7 +290,7 @@ function TenantHeader({
               </span>
             </div>
           </div>
-          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
             <TenantHeaderMetaItem icon={CircleDot}>{codeLabel}</TenantHeaderMetaItem>
             {header.location_line ? (
               <TenantHeaderMetaItem icon={MapPin}>{header.location_line}</TenantHeaderMetaItem>
@@ -314,8 +316,8 @@ function TenantHeader({
             ) : null}
           </ul>
           {header.principal_line ? (
-            <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#64748b]">
-              <UserRound className="size-3.5 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
+            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#64748b]">
+              <UserRound className="size-3 shrink-0 text-[#94a3b8]" strokeWidth={2} aria-hidden />
               <span>{header.principal_line}</span>
             </div>
           ) : null}
@@ -327,7 +329,7 @@ function TenantHeader({
         aria-label="College actions"
       >
         <Link href={supportAccessHref} className={tenantHeaderOutlineActionClass}>
-          <Shield className="size-4" aria-hidden />
+          <Shield className="size-3.5" aria-hidden />
           Support access
         </Link>
         <Button type="button" className={tenantHeaderOutlineActionClass} onClick={onEdit}>
@@ -376,11 +378,11 @@ function orderDetailMetrics(metrics: TenantDetailPage["metrics"]) {
 function MetricsRow({ metrics }: { metrics: TenantDetailPage["metrics"] }) {
   const ordered = orderDetailMetrics(metrics);
   return (
-    <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#f1f5f9] pt-5 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#f1f5f9] pt-3 sm:grid-cols-3 lg:grid-cols-6">
       {ordered.map((m) => (
         <div key={m.key} className="min-w-0">
-          <p className="text-xs font-medium text-[#94a3b8]">{m.label}</p>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0f172a] sm:text-[1.35rem]">
+          <p className="text-[11px] font-medium text-[#94a3b8]">{m.label}</p>
+          <p className="mt-0.5 text-base font-bold tabular-nums leading-tight text-[#0f172a] sm:text-lg">
             {m.display_value}
           </p>
         </div>
@@ -737,86 +739,6 @@ function PlaceholderPanel({ tab }: { tab: string }) {
       <p className="mt-1 text-xs text-[#64748b]">
         Overview, subscription, modules, and audit on this page are live from the backend today.
       </p>
-    </div>
-  );
-}
-
-function EditCollegeDrawer({
-  name,
-  email,
-  onClose,
-  onSave,
-}: {
-  name: string;
-  email?: string | null;
-  onClose: () => void;
-  onSave: (payload: { name?: string; institution_email?: string | null }) => Promise<void>;
-}) {
-  const [draftName, setDraftName] = useState(name);
-  const [draftEmail, setDraftEmail] = useState(email ?? "");
-  const [saving, setSaving] = useState(false);
-
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" className="absolute inset-0 bg-[#0f172a]/40" aria-label="Close" onClick={onClose} />
-      <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-[#f1f5f9] px-5 py-4">
-          <div>
-            <h2 className="text-lg font-semibold text-[#0f172a]">Edit college details</h2>
-            <p className="mt-0.5 text-sm text-[#64748b]">Changes are recorded in the audit log.</p>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-[#f8fafc]">
-            <X className="size-5 text-[#64748b]" />
-          </button>
-        </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <FormField label="College name" id="college-name">
-            <Input id="college-name" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
-          </FormField>
-          <FormField label="Official email" id="college-email">
-            <Input
-              id="college-email"
-              type="email"
-              value={draftEmail}
-              onChange={(e) => setDraftEmail(e.target.value)}
-            />
-          </FormField>
-        </div>
-        <div className="flex gap-2 border-t border-[#f1f5f9] px-5 py-4">
-          <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            className="flex-1 bg-[#2563eb] hover:bg-[#1d4ed8]"
-            disabled={saving}
-            onClick={async () => {
-              setSaving(true);
-              try {
-                await onSave({
-                  name: draftName.trim() || undefined,
-                  institution_email: draftEmail.trim() || null,
-                });
-              } finally {
-                setSaving(false);
-              }
-            }}
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-function FormField({ label, id, children }: { label: string; id: string; children: ReactNode }) {
-  return (
-    <div>
-      <Label htmlFor={id} className="text-sm text-[#334155]">
-        {label}
-      </Label>
-      <div className="mt-1.5">{children}</div>
     </div>
   );
 }

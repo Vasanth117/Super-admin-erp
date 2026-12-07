@@ -104,4 +104,29 @@ export type TenantDetailPage = {
   module_count: number;
   billing_open_count: number;
   support_open_count: number;
+  user_count?: number;
+  edit_form?: TenantDetailEditForm | null;
+};
+
+export type TenantDetailEditForm = {
+  code_display: string;
+  college_name: string;
+  short_code?: string | null;
+  institution_type?: string | null;
+  affiliated_university?: string | null;
+  principal_name?: string | null;
+  institution_email?: string | null;
+  contact_phone?: string | null;
+  address_line: string;
+  address: {
+    line1: string;
+    line2?: string | null;
+    city: string;
+    state: string;
+    country: string;
+    postal_code?: string | null;
+  };
+  timezone: string;
+  institution_type_options: string[];
+  timezone_options: { value: string; label: string }[];
 };

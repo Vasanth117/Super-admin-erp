@@ -10,5 +10,16 @@ export const superAdminQueryKeys = {
     ["super-admin", "tenants-page", filters] as const,
   tenantDetailPage: (tenantId: string) =>
     ["super-admin", "tenant-detail-page", tenantId] as const,
+  tenantUsersPage: (
+    tenantId: string,
+    filters: Record<string, string | number | undefined>,
+  ) => ["super-admin", "tenant-users-page", tenantId, filters] as const,
+  tenantBillingPage: (tenantId: string) => ["super-admin", "tenant-billing-page", tenantId] as const,
+  tenantUsagePage: (tenantId: string) => ["super-admin", "tenant-usage-page", tenantId] as const,
+  tenantBillingDetail: (
+    tenantId: string,
+    activityId: string | undefined,
+    activityType: string | undefined,
+  ) => ["super-admin", "tenant-billing-detail", tenantId, activityId, activityType] as const,
   currentUser: () => ["super-admin", "me"] as const,
 };
