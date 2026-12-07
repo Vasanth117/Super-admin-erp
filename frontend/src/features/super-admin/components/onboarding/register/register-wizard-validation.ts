@@ -80,10 +80,45 @@ export function validateRegisterWizardStep(
   }
 
   if (stepKey === "admin_account") {
+    const inst = formData.institution ?? {};
+    const collegeCode = String(inst.short_code ?? (formData.admin_account ?? {}).college_code ?? "").trim();
+    if (!collegeCode) {
+      fail(fieldErrors, items, "college_code", "College code (complete Institution step first)");
+    }
     const d = formData.admin_account ?? {};
-    if (!required(d.full_name)) fail(fieldErrors, items, "full_name", "Admin full name");
-    const adminEmail = d.email ?? d.work_email;
-    if (!required(adminEmail)) fail(fieldErrors, items, "email", "Admin work email");
+    const rows = (d.college_admins as Record<string, string>[] | undefined) ?? [];
+    if (!rows.length) {
+      const message = "Add at least one college administrator to continue.";
+      fieldErrors.college_admins = message;
+      items.push(message);
+    }
+    const loginIdPattern = /^[A-Za-z0-9._-]{2,64}$/;
+    rows.forEach((row, index) => {
+      const label = index === 0 ? "Primary administrator" : `Administrator ${index + 1}`;
+      if (!required(row.full_name)) {
+        const message = `${label}: full name is required.`;
+        fieldErrors[`admin_full_name_${index}`] = message;
+        items.push(message);
+      }
+      const loginId = String(row.login_id ?? "").trim();
+      if (!loginIdPattern.test(loginId)) {
+        const message = `${label}: login ID must be 2–64 characters (letters, numbers, . _ -).`;
+        fieldErrors[`admin_login_id_${index}`] = message;
+        items.push(message);
+      }
+      const pwd = String(row.password ?? "");
+      if (pwd.length < 8) {
+        const message = `${label}: password must be at least 8 characters.`;
+        fieldErrors[`admin_password_${index}`] = message;
+        items.push(message);
+      }
+      const confirm = String(row.password_confirm ?? "");
+      if (pwd !== confirm) {
+        const message = `${label}: password and confirmation do not match.`;
+        fieldErrors[`admin_password_confirm_${index}`] = message;
+        items.push(message);
+      }
+    });
   }
 
   if (!items.length) return null;

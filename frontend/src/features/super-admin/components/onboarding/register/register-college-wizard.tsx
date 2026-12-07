@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createRegistrationDraft,
@@ -67,6 +67,9 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const [saveDraftOpen, setSaveDraftOpen] = useState(false);
   const [saveDraftPending, setSaveDraftPending] = useState(false);
   const [saveDraftError, setSaveDraftError] = useState<string | null>(null);
+  const initialStepSyncedRef = useRef(false);
+  const formDataRef = useRef<RegistrationDraft["data"]>({});
+  const statusAlertRef = useRef<HTMLDivElement>(null);
 
   const configQuery = useQuery({
     queryKey: superAdminQueryKeys.registrationWizardConfig(),
@@ -84,15 +87,32 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   });
 
   useEffect(() => {
-    if (draftQuery.data) {
-      setFormData(draftQuery.data.data ?? {});
-      const fromUrl = Number(searchParams.get("step"));
-      const fromDraft = draftQuery.data.current_step || 1;
-      const resolved =
-        Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 8 ? Math.floor(fromUrl) : fromDraft;
-      setStep(resolved);
-    }
+    initialStepSyncedRef.current = false;
+  }, [draftId]);
+
+  useEffect(() => {
+    if (!draftQuery.data) return;
+    const serverData = draftQuery.data.data ?? {};
+    setFormData(serverData);
+    formDataRef.current = serverData;
+
+    if (initialStepSyncedRef.current) return;
+    initialStepSyncedRef.current = true;
+
+    const fromUrl = Number(searchParams.get("step"));
+    const fromDraft = draftQuery.data.current_step || 1;
+    const resolved =
+      Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 8 ? Math.floor(fromUrl) : fromDraft;
+    setStep(resolved);
   }, [draftQuery.data, searchParams]);
+
+  const syncStepInUrl = useCallback(
+    (nextStep: number) => {
+      const clamped = Math.min(8, Math.max(1, nextStep));
+      router.replace(`/onboarding/register/${encodeURIComponent(draftId)}?step=${clamped}`, { scroll: false });
+    },
+    [draftId, router],
+  );
 
   const summary = draftQuery.data?.summary ?? {
     college_name: null,
@@ -114,7 +134,9 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
     onSuccess: (draft) => {
       setSaveError(null);
       setStepValidation(null);
-      setFormData(draft.data);
+      const data = draft.data ?? {};
+      setFormData(data);
+      formDataRef.current = data;
       queryClient.setQueryData(superAdminQueryKeys.registrationDraft(draftId), draft);
       void queryClient.invalidateQueries({ queryKey: superAdminQueryKeys.onboardingPage() });
     },
@@ -132,47 +154,70 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const updateStepData = useCallback((key: string, patch: Record<string, unknown>) => {
     setSaveError(null);
     setStepValidation(null);
-    setFormData((prev) => ({
-      ...prev,
-      [key]: { ...(prev[key] ?? {}), ...patch },
-    }));
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        [key]: { ...(prev[key] ?? {}), ...patch },
+      };
+      formDataRef.current = next;
+      return next;
+    });
   }, []);
 
-  const saveStep = async (nextStep?: number) => {
-    const data = (formData[stepKey] ?? {}) as Record<string, unknown>;
+  const scrollToStatus = () => {
+    requestAnimationFrame(() => {
+      statusAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  };
+
+  const saveStep = async (activeStepKey: string, nextStep?: number) => {
+    const snapshot = formDataRef.current;
+    const data = (snapshot[activeStepKey] ?? {}) as Record<string, unknown>;
     await patchMutation.mutateAsync({
-      step_key: stepKey,
+      step_key: activeStepKey,
       step_data: data,
       nextStep: nextStep ?? step,
     });
   };
 
   const onContinue = async () => {
-    const validation = validateRegisterWizardStep(stepKey, formData);
+    const snapshot = formDataRef.current;
+    const validation = validateRegisterWizardStep(stepKey, snapshot);
     if (validation) {
       setStepValidation(validation);
       setSaveError(null);
+      scrollToStatus();
       return;
     }
     setStepValidation(null);
-    if (step < 8) {
-      await saveStep(step + 1);
-      setStep((s) => Math.min(8, s + 1));
-    } else {
-      await saveStep(8);
-      provisionMutation.mutate();
+    try {
+      if (step < 8) {
+        const next = step + 1;
+        await saveStep(stepKey, next);
+        setStep(next);
+        syncStepInUrl(next);
+      } else {
+        await saveStep(stepKey, 8);
+        provisionMutation.mutate();
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Could not save this step. Try again.";
+      setSaveError(message);
+      scrollToStatus();
     }
   };
 
   const onBack = () => {
     if (step > 1) {
       setStepValidation(null);
-      setStep((s) => s - 1);
+      const prev = step - 1;
+      setStep(prev);
+      syncStepInUrl(prev);
     }
   };
 
   const persistCurrentStep = async () => {
-    await saveStep(step);
+    await saveStep(stepKey, step);
   };
 
   const closeSaveDraftModal = () => {
@@ -297,8 +342,10 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
             updateStepData={updateStepData}
           />
 
-          {stepValidation ? <RegisterWizardStepAlert validation={stepValidation} /> : null}
-          {saveError ? <RegisterWizardApiErrorAlert message={saveError} /> : null}
+          <div ref={statusAlertRef}>
+            {stepValidation ? <RegisterWizardStepAlert validation={stepValidation} /> : null}
+            {saveError ? <RegisterWizardApiErrorAlert message={saveError} /> : null}
+          </div>
 
           <RegisterWizardFooter
             draftSavedLabel={`Draft saved ${draftQuery.data?.updated_at_display ?? "just now"}`}

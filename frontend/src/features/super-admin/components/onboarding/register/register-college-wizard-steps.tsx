@@ -11,6 +11,8 @@ import {
   fetchRegistrationLocationStates,
 } from "@/features/super-admin/api/registration-wizard";
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
+import { RegisterAdminAccountStep } from "@/features/super-admin/components/onboarding/register/register-admin-account-step";
+import { RegisterDomainBrandingStep } from "@/features/super-admin/components/onboarding/register/register-domain-branding-step";
 import { RegisterPlanStep } from "@/features/super-admin/components/onboarding/register/register-plan-step";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import {
@@ -63,6 +65,7 @@ export function RegisterCollegeWizardSteps({
         config={config}
         data={formData.contacts ?? {}}
         operators={operators}
+        fieldErrors={fieldErrors}
         onChange={(p) => updateStepData("contacts", p)}
       />
     );
@@ -89,11 +92,23 @@ export function RegisterCollegeWizardSteps({
   }
   if (stepKey === "domain_branding") {
     return (
-      <DomainBrandingStep data={formData.domain_branding ?? {}} onChange={(p) => updateStepData("domain_branding", p)} />
+      <RegisterDomainBrandingStep
+        data={formData.domain_branding ?? {}}
+        institution={formData.institution ?? {}}
+        fieldErrors={fieldErrors}
+        onChange={(p) => updateStepData("domain_branding", p)}
+      />
     );
   }
   if (stepKey === "admin_account") {
-    return <AdminAccountStep data={formData.admin_account ?? {}} onChange={(p) => updateStepData("admin_account", p)} />;
+    return (
+      <RegisterAdminAccountStep
+        data={formData.admin_account ?? {}}
+        institution={formData.institution ?? {}}
+        fieldErrors={fieldErrors}
+        onChange={(p) => updateStepData("admin_account", p)}
+      />
+    );
   }
   if (stepKey === "data_import") {
     return <DataImportStep data={formData.data_import ?? {}} onChange={(p) => updateStepData("data_import", p)} />;
@@ -297,11 +312,13 @@ function ContactsStep({
   config,
   data,
   operators,
+  fieldErrors = {},
   onChange,
 }: {
   config: RegistrationWizardConfig;
   data: Record<string, unknown>;
   operators: PlatformUserRow[];
+  fieldErrors?: Record<string, string>;
   onChange: (p: Record<string, unknown>) => void;
 }) {
   useEffect(() => {
@@ -348,7 +365,7 @@ function ContactsStep({
       </p>
       <div className="mt-6 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
-          <WizardField label="Institution email" required>
+          <WizardField label="Institution email" required error={fieldErrors.institution_email}>
             <input
               type="email"
               className={inputClass}
@@ -356,7 +373,7 @@ function ContactsStep({
               onChange={(e) => onChange({ institution_email: e.target.value })}
             />
           </WizardField>
-          <WizardField label="Institution contact phone" required>
+          <WizardField label="Institution contact phone" required error={fieldErrors.institution_phone}>
             <input
               className={inputClass}
               value={(data.institution_phone as string) ?? ""}
@@ -364,7 +381,7 @@ function ContactsStep({
             />
           </WizardField>
         </div>
-        <WizardField label="Onboarding specialist (platform)" required>
+        <WizardField label="Onboarding specialist (platform)" required error={fieldErrors.assigned_specialist_user_id}>
           <select
             className={inputClass}
             value={(data.assigned_specialist_user_id as string) ?? ""}
@@ -389,6 +406,9 @@ function ContactsStep({
           </select>
         </WizardField>
         <p className="text-sm font-medium text-[#334155]">College contacts</p>
+        {fieldErrors.college_contacts ? (
+          <p className="text-xs font-medium text-[#dc2626]">{fieldErrors.college_contacts}</p>
+        ) : null}
         {collegeContacts.map((row, index) => (
           <div key={index} className="rounded-lg border border-[#e2e8f0] p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -502,74 +522,6 @@ function ModulesStep({
   );
 }
 
-function DomainBrandingStep({
-  data,
-  onChange,
-}: {
-  data: Record<string, unknown>;
-  onChange: (p: Record<string, unknown>) => void;
-}) {
-  const set = (key: string, value: string) => onChange({ [key]: value });
-  return (
-    <div>
-      <h2 className="text-lg font-semibold text-[#0f172a]">Domain & branding</h2>
-      <div className="mt-6 space-y-4">
-        <WizardField label="Platform subdomain" required hint="Live immediately after provisioning">
-          <input className={inputClass} value={(data.platform_subdomain as string) ?? ""} onChange={(e) => set("platform_subdomain", e.target.value)} placeholder="meridian.collegeerp.io" />
-        </WizardField>
-        <WizardField label="Custom domain">
-          <input className={inputClass} value={(data.custom_domain as string) ?? ""} onChange={(e) => set("custom_domain", e.target.value)} placeholder="erp.meridian.ac.in" />
-        </WizardField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <WizardField label="Primary colour">
-            <input className={inputClass} value={(data.primary_color as string) ?? "#0F766E"} onChange={(e) => set("primary_color", e.target.value)} />
-          </WizardField>
-          <WizardField label="Secondary colour">
-            <input className={inputClass} value={(data.secondary_color as string) ?? "#0F172A"} onChange={(e) => set("secondary_color", e.target.value)} />
-          </WizardField>
-        </div>
-        <WizardField label="College logo (reference)">
-          <input className={inputClass} value={(data.logo_file_name as string) ?? ""} onChange={(e) => set("logo_file_name", e.target.value)} placeholder="meridian-logo.svg" />
-        </WizardField>
-        <div className="rounded-lg border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm text-[#92400e]">
-          <p className="font-semibold">DNS verification pending</p>
-          <p className="mt-1 text-[#a16207]">After provisioning, add the CNAME record at your DNS provider. We re-check automatically.</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AdminAccountStep({
-  data,
-  onChange,
-}: {
-  data: Record<string, unknown>;
-  onChange: (p: Record<string, unknown>) => void;
-}) {
-  const set = (key: string, value: string) => onChange({ [key]: value });
-  return (
-    <div>
-      <h2 className="text-lg font-semibold text-[#0f172a]">College administrator</h2>
-      <p className="mt-1 text-sm text-[#64748b]">We will create the first college admin and send a secure setup invite.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <WizardField label="Full name" required>
-          <input className={inputClass} value={(data.full_name as string) ?? ""} onChange={(e) => set("full_name", e.target.value)} />
-        </WizardField>
-        <WizardField label="Work email" required>
-          <input type="email" className={inputClass} value={(data.email as string) ?? ""} onChange={(e) => set("email", e.target.value)} />
-        </WizardField>
-        <WizardField label="Title / role">
-          <input className={inputClass} value={(data.title as string) ?? ""} onChange={(e) => set("title", e.target.value)} placeholder="Principal" />
-        </WizardField>
-        <WizardField label="Mobile">
-          <input className={inputClass} value={(data.phone as string) ?? ""} onChange={(e) => set("phone", e.target.value)} />
-        </WizardField>
-      </div>
-    </div>
-  );
-}
-
 function DataImportStep({
   data,
   onChange,
@@ -633,11 +585,43 @@ function ReviewStep({
     { label: "Plan", value: String(planDef?.name ?? plan.plan_code ?? "—") },
     { label: "Billing", value: String(plan.billing_interval ?? "—") },
     { label: "Modules", value: `${enabled.length} enabled, ${addonCount} add-on` },
-    { label: "Domain", value: String(domain.platform_subdomain ?? domain.custom_domain ?? "—") },
     {
-      label: "Admin",
+      label: "Domain",
+      value: [
+        domain.platform_subdomain ? String(domain.platform_subdomain) : null,
+        domain.custom_domain ? `Custom: ${domain.custom_domain}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || "—",
+    },
+    {
+      label: "Branding",
       value:
-        admin.full_name && admin.email ? `${admin.full_name} · ${admin.email}` : "—",
+        domain.primary_color || domain.logo_file_name
+          ? [
+              domain.primary_color ? `Primary ${domain.primary_color}` : null,
+              domain.secondary_color ? `Secondary ${domain.secondary_color}` : null,
+              domain.logo_file_name ? String(domain.logo_file_name) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "—",
+    },
+    {
+      label: "Admins",
+      value: (() => {
+        const rows = (admin.college_admins as { full_name?: string; login_id?: string }[] | undefined) ?? [];
+        if (rows.length) {
+          return rows
+            .map((r) => [r.full_name, r.login_id ? `ID ${r.login_id}` : null].filter(Boolean).join(" · "))
+            .join("; ");
+        }
+        return admin.full_name ? `${admin.full_name} · ${admin.login_id ?? admin.email ?? "—"}` : "—";
+      })(),
+    },
+    {
+      label: "College code",
+      value: String(admin.college_code ?? inst.short_code ?? "—"),
     },
     {
       label: "Data import",
