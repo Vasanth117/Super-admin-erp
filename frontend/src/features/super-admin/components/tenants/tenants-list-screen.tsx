@@ -309,7 +309,7 @@ export function TenantsListScreen() {
             Bulk import
           </Button>
           <Link
-            href="/onboarding"
+            href="/onboarding/register"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white hover:bg-[#1d4ed8] sm:h-[38px]"
           >
             Register College

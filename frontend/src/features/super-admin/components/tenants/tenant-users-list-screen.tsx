@@ -2,10 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { fetchTenantUsersPage } from "@/features/super-admin/api/tenant-users-page";
+import { SuperAdminPageBackLink } from "@/features/super-admin/components/layout/super-admin-page-back-link";
 import { TenantUsersListTable } from "@/features/super-admin/components/tenants/tenant-users-list-table";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -76,12 +76,10 @@ export function TenantUsersListScreen({
 
   return (
     <div className="min-w-0 space-y-4">
-      <Link
+      <SuperAdminPageBackLink
         href={`/tenants/${encodeURIComponent(tenantId)}?tab=users`}
-        className="inline-block text-sm font-medium text-[#2563eb] hover:underline"
-      >
-        ← Back to college users
-      </Link>
+        label="Back to college users"
+      />
 
       <div className={cn(saShell.card, "overflow-hidden")}>
         <div className="flex flex-col gap-3 border-b border-[#f1f5f9] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">

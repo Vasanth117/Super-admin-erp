@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { OnboardingListScreen } from "@/features/super-admin/components/onboarding/onboarding-list-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="onboarding" />;
+export default function OnboardingPage() {
+  return <OnboardingListScreen />;
 }

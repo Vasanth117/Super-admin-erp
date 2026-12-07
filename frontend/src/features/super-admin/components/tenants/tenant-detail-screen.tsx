@@ -6,7 +6,6 @@ import {
   CircleDot,
   Globe,
   MapPin,
-  MoreHorizontal,
   Shield,
   UserRound,
 } from "lucide-react";
@@ -27,9 +26,12 @@ import { StorageUsageBar } from "@/features/super-admin/components/tenants/stora
 import { TenantsArchiveModal } from "@/features/super-admin/components/tenants/tenants-archive-modal";
 import { TenantDetailActiveUsersChart } from "@/features/super-admin/components/tenants/tenant-detail-active-users-chart";
 import { TenantDetailModuleIcon } from "@/features/super-admin/components/tenants/tenant-detail-module-icon";
+import { TenantDetailAuditPanel } from "@/features/super-admin/components/tenants/tenant-detail-audit-panel";
+import { TenantDetailSubscriptionPanel } from "@/features/super-admin/components/tenants/tenant-detail-subscription-panel";
 import { TenantDetailBillingPanel } from "@/features/super-admin/components/tenants/tenant-detail-billing-panel";
 import { TenantDetailUsagePanel } from "@/features/super-admin/components/tenants/tenant-detail-usage-panel";
 import { TenantDetailUsersPanel } from "@/features/super-admin/components/tenants/tenant-detail-users-panel";
+import { SuperAdminPageBackLink } from "@/features/super-admin/components/layout/super-admin-page-back-link";
 import { TenantEditCollegeDrawer } from "@/features/super-admin/components/tenants/tenant-edit-college-drawer";
 import { TenantsSuspendModal } from "@/features/super-admin/components/tenants/tenants-suspend-modal";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
@@ -49,8 +51,6 @@ const TAB_KEYS = [
   "users",
   "billing",
   "usage",
-  "domains",
-  "support",
   "audit",
 ] as const;
 
@@ -119,9 +119,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
   if (isError || !data) {
     return (
       <div className="space-y-4">
-        <Link href="/tenants" className="text-sm font-medium text-[#2563eb] hover:underline">
-          ← Back to colleges
-        </Link>
+        <SuperAdminPageBackLink href="/tenants" label="Colleges / Tenants" />
         <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
           {error instanceof Error ? error.message : "Could not load college."}
           <Button type="button" variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
@@ -139,15 +137,12 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
     if (key === "modules") return data.module_count;
     if (key === "users") return data.user_count ?? null;
     if (key === "billing") return data.billing_open_count;
-    if (key === "support") return data.support_open_count;
     return null;
   };
 
   return (
     <div className="min-w-0 space-y-4">
-      <Link href="/tenants" className="inline-block text-sm font-medium text-[#2563eb] hover:underline">
-        ← Colleges / Tenants
-      </Link>
+      <SuperAdminPageBackLink href="/tenants" label="Colleges / Tenants" />
 
       <div className={cn(saShell.card, "p-3 sm:p-4")}>
         <TenantHeader
@@ -165,7 +160,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
       </nav>
 
       {activeTab === "overview" ? <OverviewPanel data={data} /> : null}
-      {activeTab === "subscription" ? <SubscriptionPanel sub={data.subscription} /> : null}
+      {activeTab === "subscription" ? <TenantDetailSubscriptionPanel tenantId={header.tenant_id} /> : null}
       {activeTab === "modules" ? (
         <ModulesPanel
           tenantId={header.tenant_id}
@@ -176,9 +171,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
       {activeTab === "users" ? <TenantDetailUsersPanel tenantId={header.tenant_id} /> : null}
       {activeTab === "billing" ? <TenantDetailBillingPanel tenantId={header.tenant_id} /> : null}
       {activeTab === "usage" ? <TenantDetailUsagePanel tenantId={header.tenant_id} /> : null}
-      {activeTab === "audit" ? <AuditPanel rows={data.audit_log} /> : null}
-      {["domains", "support"].includes(activeTab) ? <PlaceholderPanel tab={activeTab} /> : null}
-
+      {activeTab === "audit" ? <TenantDetailAuditPanel tenantId={header.tenant_id} /> : null}
       {editOpen && data.edit_form ? (
         <TenantEditCollegeDrawer
           form={data.edit_form}
@@ -671,82 +664,10 @@ function ModulesPanel({
   );
 }
 
-function AuditPanel({ rows }: { rows: TenantDetailPage["audit_log"] }) {
-  return (
-    <div className={cn(saShell.card, "overflow-hidden")}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f1f5f9] px-5 py-4">
-        <h2 className="text-[15px] font-semibold text-[#0f172a]">Tenant change history</h2>
-        <Button type="button" variant="outline" className="h-9">
-          Export CSV
-        </Button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[800px] text-left text-sm">
-          <thead className="border-b border-[#f1f5f9] text-xs text-[#64748b]">
-            <tr>
-              {["Timestamp", "Actor", "Action", "Change", "IP"].map((h) => (
-                <th key={h} className="px-5 py-2.5 font-medium">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#f1f5f9]">
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-[#64748b]">
-                  No audit entries yet.
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="whitespace-nowrap px-5 py-3 text-[#64748b]">{row.timestamp_display}</td>
-                  <td className="px-5 py-3">
-                    <p className="font-medium text-[#0f172a]">{row.actor_name}</p>
-                    {row.actor_role ? <p className="text-xs text-[#94a3b8]">{row.actor_role}</p> : null}
-                  </td>
-                  <td className="px-5 py-3">
-                    <DotPill label={row.action_label} tone={row.action_tone} />
-                  </td>
-                  <td className="px-5 py-3 text-[#334155]">{row.change_summary}</td>
-                  <td className="px-5 py-3">
-                    {row.ip_address ? (
-                      <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 font-mono text-xs text-[#64748b]">
-                        {row.ip_address}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function PlaceholderPanel({ tab }: { tab: string }) {
-  return (
-    <div className={cn(saShell.card, "flex flex-col items-center px-6 py-14 text-center")}>
-      <MoreHorizontal className="size-8 text-[#94a3b8]" aria-hidden />
-      <p className="mt-3 text-sm font-medium text-[#0f172a]">
-        {tab.charAt(0).toUpperCase() + tab.slice(1)} will use a dedicated API endpoint.
-      </p>
-      <p className="mt-1 text-xs text-[#64748b]">
-        Overview, subscription, modules, and audit on this page are live from the backend today.
-      </p>
-    </div>
-  );
-}
-
 function TenantDetailSkeleton() {
   return (
     <div className="space-y-5" aria-busy>
-      <Shimmer className="h-4 w-32" />
+      <Shimmer className="h-10 w-44 rounded-[10px]" />
       <SkeletonCard className="p-6">
         <div className="flex gap-4">
           <Shimmer className="size-16 rounded-xl" />
