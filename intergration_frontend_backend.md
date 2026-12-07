@@ -246,8 +246,27 @@ Important:
 - Do not claim integration is complete without testing the actual request/response flow.
 - If an API is missing or incomplete, report it and propose the required backend change rather than creating a fake integration.
 
+## Appendix — Local MongoDB (no Atlas)
+
+When `MONGODB_URL` in `backend/.env` points at `mongodb://127.0.0.1:27017/erp`, the database starts empty. One-shot seed (roles, plans, Super Admin operator, demo college):
+
+```powershell
+cd e:\Super-admin-erp\backend
+.\scripts\seed-local-superadmin.ps1
+```
+
+Requires **mongod** on `127.0.0.1:27017`. ERP scripts live under `E:\ERPSYSTEM\backend` via `PYTHONPATH`.
+
+| What | Details |
+|------|---------|
+| Super Admin login | `http://localhost:3002/login` — `vasanth@bench.in` / `Vasanth@1119` (override with `PLATFORM_BOOTSTRAP_EMAIL` / `PLATFORM_BOOTSTRAP_PASSWORD`). Sign in **without** `tenant_code`. |
+| Demo tenant | Code `ghit-demo` — ~2400 students, 520 faculty (quick profile). College admin: `admin@ghit-demo.edu` / `DemoCollege123!` |
+| Re-seed college only | From `backend` with same `PYTHONPATH`: `py -3 E:\ERPSYSTEM\backend\scripts\seed_demo_college.py --reset --profile quick` |
+
+Atlas data cannot be copied from the college network if port 27017 is blocked; use this seed locally, or `mongodump` / `mongorestore` from a machine that can reach Atlas.
+
 **Project details:**
-Frontend location: [Frontend folder or repository]
-Backend location: [Backend folder or repository]
-Backend API base URL: [Development URL, if known]
-Task/features to integrate: [Describe the required integration]
+Frontend location: `frontend/` (`NEXT_PUBLIC_API_URL` → `http://localhost:8002`)
+Backend location: `backend/superadmin_api` + `E:\ERPSYSTEM\backend`
+Backend API base URL: `http://localhost:8002/api/v1` (run `backend/scripts/run-api-dev.ps1`)
+Task/features to integrate: Super Admin platform UI ↔ platform routes in ERP backend

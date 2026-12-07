@@ -1,6 +1,6 @@
 """Super Admin API — platform management routes only (no college ERP modules).
 
-Tenant detail page: workforce metrics, six KPIs, header metadata.
+Tenant detail edit_form aggregate; onboarding list + 8-step registration wizard APIs under /platform/onboarding/register/*.
 """
 
 from __future__ import annotations

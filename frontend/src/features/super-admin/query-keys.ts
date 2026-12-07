@@ -8,7 +8,42 @@ export const superAdminQueryKeys = {
     ["super-admin", "tenants", filters] as const,
   tenantsPage: (filters: Record<string, string | number | null | undefined>) =>
     ["super-admin", "tenants-page", filters] as const,
+  onboardingPage: (filters: Record<string, string | number | undefined> = {}) =>
+    ["super-admin", "onboarding-page", filters] as const,
+  registrationWizardConfig: () => ["super-admin", "registration-wizard-config"] as const,
+  registrationLocationCountries: () => ["super-admin", "registration-locations", "countries"] as const,
+  registrationLocationStates: (country: string) =>
+    ["super-admin", "registration-locations", "states", country] as const,
+  registrationLocationDistricts: (country: string, state: string) =>
+    ["super-admin", "registration-locations", "districts", country, state] as const,
+  registrationLocationCities: (country: string, state: string, district: string) =>
+    ["super-admin", "registration-locations", "cities", country, state, district] as const,
+  registrationDraft: (draftId: string) => ["super-admin", "registration-draft", draftId] as const,
+  registrationProvisioning: (tenantId: string) =>
+    ["super-admin", "registration-provisioning", tenantId] as const,
+  registrationComplete: (tenantId: string) => ["super-admin", "registration-complete", tenantId] as const,
   tenantDetailPage: (tenantId: string) =>
     ["super-admin", "tenant-detail-page", tenantId] as const,
+  tenantUsersPage: (
+    tenantId: string,
+    filters: Record<string, string | number | undefined>,
+  ) => ["super-admin", "tenant-users-page", tenantId, filters] as const,
+  tenantBillingPage: (tenantId: string) => ["super-admin", "tenant-billing-page", tenantId] as const,
+  tenantUsagePage: (tenantId: string) => ["super-admin", "tenant-usage-page", tenantId] as const,
+  tenantSubscriptionPage: (tenantId: string) =>
+    ["super-admin", "tenant-subscription-page", tenantId] as const,
+  tenantAuditPage: (tenantId: string) => ["super-admin", "tenant-audit-page", tenantId] as const,
+  tenantAuditQueryDetail: (
+    tenantId: string,
+    queryId: string | undefined,
+    source: string | undefined,
+  ) => ["super-admin", "tenant-audit-query", tenantId, queryId, source] as const,
+  tenantAuditLogDetail: (tenantId: string, entryId: string | undefined) =>
+    ["super-admin", "tenant-audit-log", tenantId, entryId] as const,
+  tenantBillingDetail: (
+    tenantId: string,
+    activityId: string | undefined,
+    activityType: string | undefined,
+  ) => ["super-admin", "tenant-billing-detail", tenantId, activityId, activityType] as const,
   currentUser: () => ["super-admin", "me"] as const,
 };
