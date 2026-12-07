@@ -27,10 +27,15 @@ import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-t
 import { StorageUsageBar } from "@/features/super-admin/components/tenants/storage-usage-bar";
 import { TenantsArchiveModal } from "@/features/super-admin/components/tenants/tenants-archive-modal";
 import { TenantDetailActiveUsersChart } from "@/features/super-admin/components/tenants/tenant-detail-active-users-chart";
+import { TenantDetailModuleIcon } from "@/features/super-admin/components/tenants/tenant-detail-module-icon";
 import { TenantsSuspendModal } from "@/features/super-admin/components/tenants/tenants-suspend-modal";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
-import type { TenantDetailPage } from "@/features/super-admin/types/tenant-detail-page";
+import {
+  DEFAULT_TENANT_MODULES_SUMMARY,
+  type TenantDetailModulesSummary,
+  type TenantDetailPage,
+} from "@/features/super-admin/types/tenant-detail-page";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -159,7 +164,13 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
 
       {activeTab === "overview" ? <OverviewPanel data={data} /> : null}
       {activeTab === "subscription" ? <SubscriptionPanel sub={data.subscription} /> : null}
-      {activeTab === "modules" ? <ModulesPanel modules={data.modules} /> : null}
+      {activeTab === "modules" ? (
+        <ModulesPanel
+          tenantId={header.tenant_id}
+          modules={data.modules}
+          summary={data.modules_summary ?? DEFAULT_TENANT_MODULES_SUMMARY}
+        />
+      ) : null}
       {activeTab === "audit" ? <AuditPanel rows={data.audit_log} /> : null}
       {["users", "billing", "usage", "domains", "support"].includes(activeTab) ? (
         <PlaceholderPanel tab={activeTab} />
@@ -588,20 +599,34 @@ function DetailRow({
   );
 }
 
-function ModulesPanel({ modules }: { modules: TenantDetailPage["modules"] }) {
+function ModulesPanel({
+  tenantId,
+  modules,
+  summary,
+}: {
+  tenantId: string;
+  modules: TenantDetailPage["modules"];
+  summary?: TenantDetailModulesSummary | null;
+}) {
+  const safeSummary = summary ?? DEFAULT_TENANT_MODULES_SUMMARY;
+  const entitlementsHref = `/entitlements?tenant_id=${encodeURIComponent(tenantId)}`;
+
   return (
     <div className={cn(saShell.card, "overflow-hidden")}>
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#f1f5f9] px-5 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#f1f5f9] px-5 py-4">
         <div>
           <h2 className="text-[15px] font-semibold text-[#0f172a]">Enabled modules</h2>
-          <p className="mt-0.5 text-xs text-[#64748b]">Entitlements from the active subscription plan</p>
+          <p className="mt-0.5 text-xs text-[#64748b]">{safeSummary.subtitle}</p>
         </div>
-        <Button type="button" className="h-9 bg-[#2563eb] hover:bg-[#1d4ed8]">
+        <Link
+          href={entitlementsHref}
+          className={cn(tenantHeaderPrimaryActionClass, "inline-flex items-center justify-center")}
+        >
           Manage entitlements
-        </Button>
+        </Link>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className="w-full min-w-[840px] text-left text-sm">
           <thead className="border-b border-[#f1f5f9] bg-[#f8fafc] text-xs text-[#64748b]">
             <tr>
               {["Module", "Source", "Usage", "Limit", "Enabled on", "Status"].map((h) => (
@@ -615,13 +640,18 @@ function ModulesPanel({ modules }: { modules: TenantDetailPage["modules"] }) {
             {modules.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-5 py-10 text-center text-[#64748b]">
-                  No modules returned for this tenant.
+                  No modules in the platform catalog for this college.
                 </td>
               </tr>
             ) : (
               modules.map((row) => (
                 <tr key={row.module_key} className="hover:bg-[#fafbfc]">
-                  <td className="px-5 py-3 font-medium text-[#0f172a]">{row.label}</td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      <TenantDetailModuleIcon iconKey={row.icon_key} />
+                      <span className="font-medium text-[#0f172a]">{row.label}</span>
+                    </div>
+                  </td>
                   <td className="px-5 py-3 text-[#64748b]">{row.source}</td>
                   <td className="px-5 py-3 text-[#334155]">{row.usage_display}</td>
                   <td className="px-5 py-3 text-[#334155]">{row.limit_display}</td>
