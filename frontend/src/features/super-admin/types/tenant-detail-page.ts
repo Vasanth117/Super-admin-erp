@@ -14,6 +14,18 @@ export const DEFAULT_TENANT_ACTIVE_USERS: TenantDetailActiveUsers = {
   points: [],
 };
 
+export type TenantDetailModulesSummary = {
+  subtitle: string;
+  enabled_count: number;
+  addon_count: number;
+};
+
+export const DEFAULT_TENANT_MODULES_SUMMARY: TenantDetailModulesSummary = {
+  subtitle: "Entitlements from the active subscription plan",
+  enabled_count: 0,
+  addon_count: 0,
+};
+
 export type TenantDetailPage = {
   generated_at: string;
   header: {
@@ -71,6 +83,7 @@ export type TenantDetailPage = {
     status_tone: string;
     icon_key: string;
   }[];
+  modules_summary: TenantDetailModulesSummary;
   activity: {
     id: string;
     headline: string;

@@ -1,6 +1,9 @@
 import type { TenantsPage, TenantsPageFilters } from "@/features/super-admin/types/tenants-page";
-import type { TenantDetailPage } from "@/features/super-admin/types/tenant-detail-page";
-import { DEFAULT_TENANT_ACTIVE_USERS } from "@/features/super-admin/types/tenant-detail-page";
+import {
+  DEFAULT_TENANT_ACTIVE_USERS,
+  DEFAULT_TENANT_MODULES_SUMMARY,
+  type TenantDetailPage,
+} from "@/features/super-admin/types/tenant-detail-page";
 import { apiRequest } from "@/lib/api/client";
 
 export function tenantsPageQueryString(filters: TenantsPageFilters): string {
@@ -25,15 +28,34 @@ export async function fetchTenantsPage(filters: TenantsPageFilters): Promise<Ten
   return apiRequest<TenantsPage>(`/platform/tenants/page${tenantsPageQueryString(filters)}`);
 }
 
+function normalizeModulesSummary(
+  modules: TenantDetailPage["modules"],
+  summary: TenantDetailPage["modules_summary"] | undefined | null,
+): TenantDetailPage["modules_summary"] {
+  if (summary?.subtitle) {
+    return summary;
+  }
+  const list = modules ?? [];
+  const enabled_count = list.filter((m) => m.status_tone === "enabled").length;
+  const addon_count = list.filter((m) => m.source === "Add-on").length;
+  return {
+    ...DEFAULT_TENANT_MODULES_SUMMARY,
+    enabled_count,
+    addon_count,
+  };
+}
+
 export async function fetchTenantDetailPage(tenantId: string): Promise<TenantDetailPage> {
   const raw = await apiRequest<TenantDetailPage>(`/platform/tenants/${tenantId}/page`);
+  const modules = raw.modules ?? [];
   return {
     ...raw,
     active_users: raw.active_users ?? DEFAULT_TENANT_ACTIVE_USERS,
     primary_contacts: raw.primary_contacts ?? [],
     usage_limits: raw.usage_limits ?? [],
     activity: raw.activity ?? [],
-    modules: raw.modules ?? [],
+    modules,
+    modules_summary: normalizeModulesSummary(modules, raw.modules_summary),
     audit_log: raw.audit_log ?? [],
   };
 }
