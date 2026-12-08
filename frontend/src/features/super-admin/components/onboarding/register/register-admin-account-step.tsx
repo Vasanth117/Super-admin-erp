@@ -187,7 +187,11 @@ export function RegisterAdminAccountStep({ data, institution, fieldErrors = {}, 
                     autoComplete="off"
                   />
                 </WizardField>
-                <WizardField label="Work email" hint="Optional" error={rowError(index, "email")}>
+                <WizardField
+                  label="Work email"
+                  hint="Optional · leave blank if admins sign in with login ID only"
+                  error={rowError(index, "email") ?? fieldErrors[`admin_email_${index}`]}
+                >
                   <input
                     type="email"
                     className={inputClass}

@@ -7,6 +7,11 @@ import {
   WizardField,
   wizardInputClass,
 } from "@/features/super-admin/components/onboarding/register/register-wizard-fields";
+import {
+  INVALID_DOMAIN_HINT,
+  isValidHostname,
+  normalizeHostnameInput,
+} from "@/features/super-admin/components/onboarding/register/register-domain-validation";
 import { cn } from "@/lib/utils";
 
 const inputClass = wizardInputClass;
@@ -80,39 +85,69 @@ export function RegisterDomainBrandingStep({ data, institution, fieldErrors = {}
   };
 
   const cnameHost = cnameHostFromCustomDomain(customDomain);
+  const subInvalid = platformSubdomain.trim().length > 0 && !isValidHostname(platformSubdomain);
+  const customInvalid = customDomain.trim().length > 0 && !isValidHostname(customDomain);
 
   return (
     <div>
       <h2 className="text-lg font-semibold text-[#0f172a]">Domain &amp; branding</h2>
       <p className="mt-1 text-sm text-[#64748b]">
-        Set the tenant hostname, optional custom domain, and college brand colours for the portal.
+        Set the college portal web address (hostname). These are not email addresses — do not use{" "}
+        <span className="font-medium">@</span>.
       </p>
+
+      <div className="mt-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3 text-sm text-[#475569]">
+        <p className="font-medium text-[#334155]">What to enter</p>
+        <ul className="mt-2 list-inside list-disc space-y-1 text-[#64748b]">
+          <li>
+            <span className="text-[#334155]">Platform subdomain</span> — your college on our platform, e.g.{" "}
+            <span className="font-mono text-xs">see.collegeerp.io</span>
+          </li>
+          <li>
+            <span className="text-[#334155]">Custom domain</span> (optional) — your own site name, e.g.{" "}
+            <span className="font-mono text-xs">erp.see.ac.in</span>
+          </li>
+          <li>College login (code + admin ID + password) is configured on the Admin Account step, not here.</li>
+        </ul>
+      </div>
 
       <div className="mt-6 space-y-5">
         <WizardField
           label="Platform subdomain"
           required
-          hint="Live immediately after provisioning"
+          hint="Hostname only · live immediately after provisioning · e.g. see.collegeerp.io"
           error={fieldErrors.platform_subdomain}
         >
           <input
             className={inputClass}
             value={platformSubdomain}
-            onChange={(e) => set("platform_subdomain", e.target.value)}
-            placeholder="meridian.collegeerp.io"
+            onChange={(e) => set("platform_subdomain", normalizeHostnameInput(e.target.value))}
+            placeholder="see.collegeerp.io"
+            inputMode="url"
             autoComplete="off"
           />
         </WizardField>
 
-        <WizardField label="Custom domain" hint="Optional · verified after provisioning">
+        <WizardField
+          label="Custom domain"
+          hint="Optional hostname · e.g. erp.see.ac.in (no @)"
+          error={fieldErrors.custom_domain}
+        >
           <input
             className={inputClass}
             value={customDomain}
-            onChange={(e) => set("custom_domain", e.target.value)}
-            placeholder="erp.meridian.ac.in"
+            onChange={(e) => set("custom_domain", normalizeHostnameInput(e.target.value))}
+            placeholder="erp.see.ac.in"
+            inputMode="url"
             autoComplete="off"
           />
         </WizardField>
+        {subInvalid ? (
+          <p className="text-xs font-medium text-[#dc2626]">{INVALID_DOMAIN_HINT}</p>
+        ) : null}
+        {customInvalid ? (
+          <p className="text-xs font-medium text-[#dc2626]">{INVALID_DOMAIN_HINT}</p>
+        ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <WizardField label="Primary colour">
@@ -226,12 +261,14 @@ export function RegisterDomainBrandingStep({ data, institution, fieldErrors = {}
           <div>
             <p className="font-semibold text-[#92400e]">DNS verification pending</p>
             <p className="mt-1 leading-relaxed text-[#a16207]">
-              {customDomain.trim() ? (
+              {customDomain.trim() && isValidHostname(customDomain) ? (
                 <>
                   Add CNAME <span className="font-semibold">{cnameHost}</span> →{" "}
                   <span className="font-semibold">tenants.collegeerp.io</span> at your DNS provider. We check
                   every 10 minutes for up to 72 hours.
                 </>
+              ) : customDomain.trim() ? (
+                <>Enter a valid custom hostname (e.g. erp.see.ac.in) to see DNS instructions.</>
               ) : (
                 <>
                   Add a custom domain above, then create CNAME <span className="font-semibold">erp</span> →{" "}
@@ -240,7 +277,7 @@ export function RegisterDomainBrandingStep({ data, institution, fieldErrors = {}
                 </>
               )}
             </p>
-            {platformSubdomain.trim() ? (
+            {platformSubdomain.trim() && isValidHostname(platformSubdomain) ? (
               <p className="mt-2 text-xs text-[#b45309]">
                 Platform URL after provisioning:{" "}
                 <span className="font-medium">{platformSubdomain.trim()}</span>

@@ -14,6 +14,7 @@ import {
 } from "@/features/super-admin/api/registration-wizard";
 import { RegisterCollegeWizardSteps } from "@/features/super-admin/components/onboarding/register/register-college-wizard-steps";
 import { RegisterSummarySidebar } from "@/features/super-admin/components/onboarding/register/register-summary-sidebar";
+import { RegisterProvisionIssueModal } from "@/features/super-admin/components/onboarding/register/register-provision-issue-modal";
 import { RegisterSaveDraftModal } from "@/features/super-admin/components/onboarding/register/register-save-draft-modal";
 import { RegisterWizardFooter } from "@/features/super-admin/components/onboarding/register/register-wizard-footer";
 import {
@@ -30,7 +31,9 @@ import {
   RegisterWizardStepAlert,
 } from "@/features/super-admin/components/onboarding/register/register-wizard-step-alert";
 import {
+  validateAllRegisterWizardSteps,
   validateRegisterWizardStep,
+  validationFromProvisionError,
   type WizardValidationResult,
 } from "@/features/super-admin/components/onboarding/register/register-wizard-validation";
 import { cn } from "@/lib/utils";
@@ -67,6 +70,8 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const [saveDraftOpen, setSaveDraftOpen] = useState(false);
   const [saveDraftPending, setSaveDraftPending] = useState(false);
   const [saveDraftError, setSaveDraftError] = useState<string | null>(null);
+  const [provisionIssue, setProvisionIssue] = useState<WizardValidationResult | null>(null);
+  const [provisionIssueOpen, setProvisionIssueOpen] = useState(false);
   const initialStepSyncedRef = useRef(false);
   const formDataRef = useRef<RegistrationDraft["data"]>({});
   const statusAlertRef = useRef<HTMLDivElement>(null);
@@ -146,10 +151,39 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const provisionMutation = useMutation({
     mutationFn: () => provisionRegistrationDraft(draftId),
     onSuccess: (result) => {
+      setProvisionIssueOpen(false);
+      setProvisionIssue(null);
       router.push(`/onboarding/provisioning/${encodeURIComponent(result.tenant_id)}`);
     },
-    onError: (e: Error) => setSaveError(e.message),
   });
+
+  const openProvisionIssue = useCallback((issue: WizardValidationResult) => {
+    setProvisionIssue(issue);
+    setProvisionIssueOpen(true);
+    setSaveError(null);
+  }, []);
+
+  const goToWizardStep = useCallback(
+    (targetStep: number) => {
+      const clamped = Math.min(8, Math.max(1, targetStep));
+      setProvisionIssueOpen(false);
+      setStep(clamped);
+      syncStepInUrl(clamped);
+      if (provisionIssue) {
+        setStepValidation({
+          title: "Fix this step before provisioning",
+          summary: provisionIssue.summary,
+          items: provisionIssue.items,
+          fieldErrors: provisionIssue.fieldErrors,
+        });
+      }
+      setProvisionIssue(null);
+      requestAnimationFrame(() => {
+        statusAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    },
+    [provisionIssue, syncStepInUrl],
+  );
 
   const updateStepData = useCallback((key: string, patch: Record<string, unknown>) => {
     setSaveError(null);
@@ -197,8 +231,18 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
         setStep(next);
         syncStepInUrl(next);
       } else {
+        const fullCheck = validateAllRegisterWizardSteps(snapshot);
+        if (fullCheck) {
+          openProvisionIssue(fullCheck);
+          return;
+        }
         await saveStep(stepKey, 8);
-        provisionMutation.mutate();
+        try {
+          await provisionMutation.mutateAsync();
+        } catch (e) {
+          openProvisionIssue(validationFromProvisionError(e));
+          scrollToStatus();
+        }
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : "Could not save this step. Try again.";
@@ -317,6 +361,16 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
           Save draft
         </button>
       </div>
+
+      <RegisterProvisionIssueModal
+        open={provisionIssueOpen}
+        issue={provisionIssue}
+        onClose={() => {
+          setProvisionIssueOpen(false);
+          setProvisionIssue(null);
+        }}
+        onGoToStep={goToWizardStep}
+      />
 
       <RegisterSaveDraftModal
         open={saveDraftOpen}
