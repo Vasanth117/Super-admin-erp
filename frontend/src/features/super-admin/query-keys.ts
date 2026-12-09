@@ -21,6 +21,9 @@ export const superAdminQueryKeys = {
   plansPage: (billing: string, limit?: number) =>
     ["super-admin", "plans-page", billing, limit ?? 4] as const,
   plansCreateForm: () => ["super-admin", "plans-create-form"] as const,
+  entitlementsPage: (filters: Record<string, string | number | undefined>) =>
+    ["super-admin", "entitlements-page", filters] as const,
+  entitlementsGrantForm: () => ["super-admin", "entitlements-grant-form"] as const,
   plansAnalyticsPage: () => ["super-admin", "plans-analytics-page"] as const,
   planEditPage: (code: string) => ["super-admin", "plan-edit-page", code] as const,
   planVersionsPage: (code: string) => ["super-admin", "plan-versions-page", code] as const,

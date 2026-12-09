@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
-    start_erp_route_watch(enabled=get_settings().app_env != "production")  # reload ERP route edits in dev
+    start_erp_route_watch(enabled=get_settings().app_env != "production")  # watches ERPSYSTEM route modules
     await connect_to_mongo()
     await connect_redis()
     yield
