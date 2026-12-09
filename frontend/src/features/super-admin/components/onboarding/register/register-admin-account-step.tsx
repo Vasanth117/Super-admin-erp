@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff, Info, Plus, Trash2, UserCog } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
   WizardField,
@@ -76,6 +76,13 @@ export function RegisterAdminAccountStep({ data, institution, fieldErrors = {}, 
     if (Object.keys(patch).length > 0) onChange(patch);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seed once
   }, []);
+
+  useEffect(() => {
+    const code = String(institution?.short_code ?? "").trim().toUpperCase();
+    if (code && String(data.college_code ?? "").toUpperCase() !== code) {
+      onChange({ college_code: code });
+    }
+  }, [institution?.short_code, data.college_code, onChange]);
 
   const setRows = (next: CollegeAdminDraftRow[]) => {
     onChange({ college_admins: next });

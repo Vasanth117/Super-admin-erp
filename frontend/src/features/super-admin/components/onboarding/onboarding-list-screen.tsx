@@ -1,14 +1,18 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { fetchOnboardingPage } from "@/features/super-admin/api/onboarding-page";
+import { deleteRegistrationDraft } from "@/features/super-admin/api/registration-wizard";
 import {
   avatarColorForKey,
   CollegeCell,
   DotPill,
 } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
+import { OnboardingDeleteDraftModal } from "@/features/super-admin/components/onboarding/onboarding-delete-draft-modal";
 import { OnboardingPageSkeleton } from "@/features/super-admin/components/onboarding/onboarding-page-skeleton";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { StorageUsageBar } from "@/features/super-admin/components/tenants/storage-usage-bar";
@@ -35,7 +39,29 @@ function OwnerCell({ userId, name, initials }: { userId: string | null; name: st
   );
 }
 
+type DraftDeleteTarget = {
+  draftId: string;
+  collegeName: string;
+  collegeCode: string;
+};
+
 export function OnboardingListScreen() {
+  const queryClient = useQueryClient();
+  const [draftToDelete, setDraftToDelete] = useState<DraftDeleteTarget | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const deleteDraftMutation = useMutation({
+    mutationFn: (draftId: string) => deleteRegistrationDraft(draftId),
+    onSuccess: async () => {
+      setDraftToDelete(null);
+      setDeleteError(null);
+      await queryClient.invalidateQueries({ queryKey: superAdminQueryKeys.onboardingPage() });
+    },
+    onError: (err) => {
+      setDeleteError(err instanceof Error ? err.message : "Could not remove draft.");
+    },
+  });
+
   const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: superAdminQueryKeys.onboardingPage(),
     queryFn: () => fetchOnboardingPage(),
@@ -51,6 +77,23 @@ export function OnboardingListScreen() {
 
   return (
     <div className="min-w-0 space-y-5">
+      <OnboardingDeleteDraftModal
+        open={Boolean(draftToDelete)}
+        pending={deleteDraftMutation.isPending}
+        collegeName={draftToDelete?.collegeName ?? ""}
+        collegeCode={draftToDelete?.collegeCode ?? ""}
+        error={deleteError}
+        onClose={() => {
+          if (deleteDraftMutation.isPending) return;
+          setDraftToDelete(null);
+          setDeleteError(null);
+        }}
+        onConfirm={() => {
+          if (!draftToDelete) return;
+          setDeleteError(null);
+          deleteDraftMutation.mutate(draftToDelete.draftId);
+        }}
+      />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -66,12 +109,20 @@ export function OnboardingListScreen() {
             Track every college from signed contract to go-live.
           </p>
         </div>
-        <Link
-          href="/onboarding/register"
-          className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white hover:bg-[#1d4ed8] sm:h-[38px] sm:w-auto"
-        >
-          Register College
-        </Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+          <Link
+            href="/onboarding/register"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white hover:bg-[#1d4ed8] sm:h-[38px] sm:w-auto"
+          >
+            Register College
+          </Link>
+          <Link
+            href="/onboarding/register?new=1"
+            className="text-center text-xs font-medium text-[#64748b] underline-offset-2 hover:text-[#2563eb] hover:underline"
+          >
+            Start another college (new draft)
+          </Link>
+        </div>
       </div>
 
       {page?.kpis?.length ? (
@@ -164,7 +215,31 @@ export function OnboardingListScreen() {
                       <DotPill label={row.status_label} tone={row.status_tone} />
                     </td>
                     <td className="px-5 py-3.5 align-middle text-right">
-                      {isDraft ? (
+                      {isDraft && draftId ? (
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            className="inline-flex size-8 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white text-[#64748b] hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                            aria-label={`Remove draft for ${row.college_name}`}
+                            onClick={() => {
+                              setDeleteError(null);
+                              setDraftToDelete({
+                                draftId,
+                                collegeName: row.college_name,
+                                collegeCode: row.college_code,
+                              });
+                            }}
+                          >
+                            <Trash2 className="size-4" aria-hidden />
+                          </button>
+                          <Link
+                            href={collegeHref}
+                            className="inline-flex h-8 items-center justify-center rounded-lg border border-[#2563eb] bg-[#eff6ff] px-3 text-xs font-semibold text-[#2563eb] hover:bg-[#dbeafe]"
+                          >
+                            Continue
+                          </Link>
+                        </div>
+                      ) : isDraft ? (
                         <Link
                           href={collegeHref}
                           className="inline-flex h-8 items-center justify-center rounded-lg border border-[#2563eb] bg-[#eff6ff] px-3 text-xs font-semibold text-[#2563eb] hover:bg-[#dbeafe]"

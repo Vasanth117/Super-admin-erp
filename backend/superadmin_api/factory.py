@@ -24,7 +24,7 @@ from app.core.redis import close_redis, connect_redis, ping_redis
 from app.middleware.demo_mutation_guard import DemoMutationGuardMiddleware
 from app.middleware.rate_limit import LoginRateLimitMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
-from superadmin_api.router import api_router
+from superadmin_api.bootstrap import reload_superadmin_api_router
 
 logger = logging.getLogger(__name__)
 
@@ -162,5 +162,6 @@ def create_superadmin_app() -> FastAPI:
             ) from exc
         return {"status": "ok", "service": "superadmin"}
 
+    api_router = reload_superadmin_api_router()
     app.include_router(api_router, prefix=settings.api_v1_prefix)
     return app

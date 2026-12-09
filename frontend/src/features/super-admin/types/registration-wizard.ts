@@ -63,6 +63,7 @@ export type RegistrationDraft = {
   data: Record<string, Record<string, unknown>>;
   summary: RegistrationDraftSummary;
   tenant_id: string | null;
+  provision_hint?: string | null;
   updated_at: string;
   updated_at_display: string;
 };

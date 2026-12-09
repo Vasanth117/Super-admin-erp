@@ -40,21 +40,35 @@ import { cn } from "@/lib/utils";
 
 export function RegisterCollegeStartScreen() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const startedRef = useRef(false);
+  const forceNew = searchParams.get("new") === "1";
+
   const createMutation = useMutation({
-    mutationFn: createRegistrationDraft,
-    onSuccess: (draft) => {
-      router.replace(`/onboarding/register/${draft.id}?step=1`);
+    mutationFn: () => createRegistrationDraft({ forceNew }),
+    onSuccess: ({ draft }) => {
+      const step = Math.min(8, Math.max(1, draft.current_step || 1));
+      router.replace(`/onboarding/register/${encodeURIComponent(draft.id)}?step=${step}`);
     },
   });
 
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     createMutation.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per mount (guarded); forceNew from URL
+  }, [forceNew]);
 
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
-      <p className="text-sm text-[#64748b]">Preparing registration draft…</p>
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-2">
+      <p className="text-sm text-[#64748b]">
+        {forceNew ? "Starting a new registration…" : "Opening your registration draft…"}
+      </p>
+      {createMutation.isError ? (
+        <p className="max-w-md text-center text-sm text-[#dc2626]">
+          {createMutation.error instanceof Error ? createMutation.error.message : "Could not start registration."}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -383,6 +397,19 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
       />
 
       <RegisterWizardStepper currentStep={step} />
+
+      {draftQuery.data?.provision_hint ? (
+        <div className="rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-4 py-3 text-sm text-[#1e40af]">
+          {draftQuery.data.provision_hint}
+        </div>
+      ) : null}
+      {draftQuery.data?.tenant_id ? (
+        <div className="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm text-[#166534]">
+          This draft is linked to college tenant{" "}
+          <span className="font-mono font-medium">{draftQuery.data.tenant_id}</span>. Provisioning will continue for that
+          college.
+        </div>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_345px]">
         <div className={cn(saShell.card, "p-6 sm:p-7")}>
