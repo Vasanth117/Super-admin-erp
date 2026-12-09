@@ -9,7 +9,7 @@ import type {
 } from "@/features/super-admin/types/registration-wizard";
 import { apiRequest } from "@/lib/api/client";
 
-type DraftCreateResponse = { draft: RegistrationDraft };
+type DraftCreateResponse = { draft: RegistrationDraft; resumed?: boolean };
 type LocationOptionsResponse = { options: RegistrationWizardOption[] };
 
 async function fetchRegistrationLocationOptions(path: string): Promise<RegistrationWizardOption[]> {
@@ -60,15 +60,26 @@ export async function fetchRegistrationWizardConfig(): Promise<RegistrationWizar
   };
 }
 
-export async function createRegistrationDraft(): Promise<RegistrationDraft> {
-  const res = await apiRequest<DraftCreateResponse>("/platform/onboarding/register/drafts", {
+export async function createRegistrationDraft(options?: {
+  forceNew?: boolean;
+}): Promise<{ draft: RegistrationDraft; resumed: boolean }> {
+  const qs =
+    options?.forceNew === true ? `?${new URLSearchParams({ force_new: "true" }).toString()}` : "";
+  const res = await apiRequest<DraftCreateResponse>(`/platform/onboarding/register/drafts${qs}`, {
     method: "POST",
   });
-  return res.draft;
+  return { draft: res.draft, resumed: res.resumed ?? false };
 }
 
 export async function fetchRegistrationDraft(draftId: string): Promise<RegistrationDraft> {
   return apiRequest<RegistrationDraft>(`/platform/onboarding/register/drafts/${encodeURIComponent(draftId)}`);
+}
+
+export async function deleteRegistrationDraft(draftId: string): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/platform/onboarding/register/drafts/${encodeURIComponent(draftId)}`,
+    { method: "DELETE" },
+  );
 }
 
 export async function patchRegistrationDraft(

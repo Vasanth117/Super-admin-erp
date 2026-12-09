@@ -28,6 +28,8 @@ const KPI_ICONS: Record<string, LucideIcon> = {
   went_live_month: Rocket,
   suspended: XCircle,
   archived: Archive,
+  grace_period: Activity,
+  grace: Activity,
   total_colleges: Building2,
   active_colleges: CheckCircle2,
   trial_colleges: Clock3,

@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { CrmListScreen } from "@/features/super-admin/components/crm/crm-list-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="crm" />;
+  return <CrmListScreen />;
 }

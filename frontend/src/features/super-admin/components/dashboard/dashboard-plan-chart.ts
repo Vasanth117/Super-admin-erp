@@ -1,5 +1,8 @@
 const PLAN_COLORS: Record<string, string> = {
+  trial: "#94a3b8",
   starter: "#38bdf8",
+  basic: "#0ea5e9",
+  standard: "#3b82f6",
   professional: "#2563eb",
   enterprise: "#7c3aed",
   custom: "#f59e0b",
@@ -7,7 +10,10 @@ const PLAN_COLORS: Record<string, string> = {
 };
 
 const PLAN_LABELS: Record<string, string> = {
+  trial: "Trial",
   starter: "Starter",
+  basic: "Basic",
+  standard: "Standard",
   professional: "Professional",
   enterprise: "Enterprise",
   custom: "Custom",
@@ -28,7 +34,7 @@ export function planDisplayLabel(planCode: string): string {
 }
 
 export function sortedPlanEntries(distribution: Record<string, number>): [string, number][] {
-  const order = ["starter", "professional", "enterprise", "custom"];
+  const order = ["trial", "starter", "basic", "standard", "professional", "enterprise", "custom"];
   return Object.entries(distribution).sort(([a], [b]) => {
     const ai = order.indexOf(a.toLowerCase());
     const bi = order.indexOf(b.toLowerCase());

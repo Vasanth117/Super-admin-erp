@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { LifecycleListScreen } from "@/features/super-admin/components/lifecycle/lifecycle-list-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="lifecycle" />;
+export default function LifecyclePage() {
+  return <LifecycleListScreen />;
 }

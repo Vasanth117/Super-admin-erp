@@ -16,8 +16,8 @@ export function RegisterWizardStepAlert({ validation }: { validation: WizardVali
           <p className="text-sm font-semibold leading-snug">{validation.title}</p>
           <p className="text-sm leading-relaxed text-[#b91c1c]">{validation.summary}</p>
           <ul className="list-inside list-disc space-y-0.5 text-sm leading-relaxed">
-            {validation.items.map((item) => (
-              <li key={item}>{item}</li>
+            {validation.items.map((item, index) => (
+              <li key={`validation-item-${index}`}>{item}</li>
             ))}
           </ul>
         </div>

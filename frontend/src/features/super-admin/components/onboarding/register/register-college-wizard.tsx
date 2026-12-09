@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createRegistrationDraft,
@@ -14,6 +14,7 @@ import {
 } from "@/features/super-admin/api/registration-wizard";
 import { RegisterCollegeWizardSteps } from "@/features/super-admin/components/onboarding/register/register-college-wizard-steps";
 import { RegisterSummarySidebar } from "@/features/super-admin/components/onboarding/register/register-summary-sidebar";
+import { RegisterProvisionIssueModal } from "@/features/super-admin/components/onboarding/register/register-provision-issue-modal";
 import { RegisterSaveDraftModal } from "@/features/super-admin/components/onboarding/register/register-save-draft-modal";
 import { RegisterWizardFooter } from "@/features/super-admin/components/onboarding/register/register-wizard-footer";
 import {
@@ -30,28 +31,44 @@ import {
   RegisterWizardStepAlert,
 } from "@/features/super-admin/components/onboarding/register/register-wizard-step-alert";
 import {
+  validateAllRegisterWizardSteps,
   validateRegisterWizardStep,
+  validationFromProvisionError,
   type WizardValidationResult,
 } from "@/features/super-admin/components/onboarding/register/register-wizard-validation";
 import { cn } from "@/lib/utils";
 
 export function RegisterCollegeStartScreen() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const startedRef = useRef(false);
+  const forceNew = searchParams.get("new") === "1";
+
   const createMutation = useMutation({
-    mutationFn: createRegistrationDraft,
-    onSuccess: (draft) => {
-      router.replace(`/onboarding/register/${draft.id}?step=1`);
+    mutationFn: () => createRegistrationDraft({ forceNew }),
+    onSuccess: ({ draft }) => {
+      const step = Math.min(8, Math.max(1, draft.current_step || 1));
+      router.replace(`/onboarding/register/${encodeURIComponent(draft.id)}?step=${step}`);
     },
   });
 
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     createMutation.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per mount (guarded); forceNew from URL
+  }, [forceNew]);
 
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
-      <p className="text-sm text-[#64748b]">Preparing registration draft…</p>
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-2">
+      <p className="text-sm text-[#64748b]">
+        {forceNew ? "Starting a new registration…" : "Opening your registration draft…"}
+      </p>
+      {createMutation.isError ? (
+        <p className="max-w-md text-center text-sm text-[#dc2626]">
+          {createMutation.error instanceof Error ? createMutation.error.message : "Could not start registration."}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -67,6 +84,11 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const [saveDraftOpen, setSaveDraftOpen] = useState(false);
   const [saveDraftPending, setSaveDraftPending] = useState(false);
   const [saveDraftError, setSaveDraftError] = useState<string | null>(null);
+  const [provisionIssue, setProvisionIssue] = useState<WizardValidationResult | null>(null);
+  const [provisionIssueOpen, setProvisionIssueOpen] = useState(false);
+  const initialStepSyncedRef = useRef(false);
+  const formDataRef = useRef<RegistrationDraft["data"]>({});
+  const statusAlertRef = useRef<HTMLDivElement>(null);
 
   const configQuery = useQuery({
     queryKey: superAdminQueryKeys.registrationWizardConfig(),
@@ -84,15 +106,32 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   });
 
   useEffect(() => {
-    if (draftQuery.data) {
-      setFormData(draftQuery.data.data ?? {});
-      const fromUrl = Number(searchParams.get("step"));
-      const fromDraft = draftQuery.data.current_step || 1;
-      const resolved =
-        Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 8 ? Math.floor(fromUrl) : fromDraft;
-      setStep(resolved);
-    }
+    initialStepSyncedRef.current = false;
+  }, [draftId]);
+
+  useEffect(() => {
+    if (!draftQuery.data) return;
+    const serverData = draftQuery.data.data ?? {};
+    setFormData(serverData);
+    formDataRef.current = serverData;
+
+    if (initialStepSyncedRef.current) return;
+    initialStepSyncedRef.current = true;
+
+    const fromUrl = Number(searchParams.get("step"));
+    const fromDraft = draftQuery.data.current_step || 1;
+    const resolved =
+      Number.isFinite(fromUrl) && fromUrl >= 1 && fromUrl <= 8 ? Math.floor(fromUrl) : fromDraft;
+    setStep(resolved);
   }, [draftQuery.data, searchParams]);
+
+  const syncStepInUrl = useCallback(
+    (nextStep: number) => {
+      const clamped = Math.min(8, Math.max(1, nextStep));
+      router.replace(`/onboarding/register/${encodeURIComponent(draftId)}?step=${clamped}`, { scroll: false });
+    },
+    [draftId, router],
+  );
 
   const summary = draftQuery.data?.summary ?? {
     college_name: null,
@@ -114,7 +153,9 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
     onSuccess: (draft) => {
       setSaveError(null);
       setStepValidation(null);
-      setFormData(draft.data);
+      const data = draft.data ?? {};
+      setFormData(data);
+      formDataRef.current = data;
       queryClient.setQueryData(superAdminQueryKeys.registrationDraft(draftId), draft);
       void queryClient.invalidateQueries({ queryKey: superAdminQueryKeys.onboardingPage() });
     },
@@ -124,55 +165,117 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
   const provisionMutation = useMutation({
     mutationFn: () => provisionRegistrationDraft(draftId),
     onSuccess: (result) => {
+      setProvisionIssueOpen(false);
+      setProvisionIssue(null);
       router.push(`/onboarding/provisioning/${encodeURIComponent(result.tenant_id)}`);
     },
-    onError: (e: Error) => setSaveError(e.message),
   });
+
+  const openProvisionIssue = useCallback((issue: WizardValidationResult) => {
+    setProvisionIssue(issue);
+    setProvisionIssueOpen(true);
+    setSaveError(null);
+  }, []);
+
+  const goToWizardStep = useCallback(
+    (targetStep: number) => {
+      const clamped = Math.min(8, Math.max(1, targetStep));
+      setProvisionIssueOpen(false);
+      setStep(clamped);
+      syncStepInUrl(clamped);
+      if (provisionIssue) {
+        setStepValidation({
+          title: "Fix this step before provisioning",
+          summary: provisionIssue.summary,
+          items: provisionIssue.items,
+          fieldErrors: provisionIssue.fieldErrors,
+        });
+      }
+      setProvisionIssue(null);
+      requestAnimationFrame(() => {
+        statusAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    },
+    [provisionIssue, syncStepInUrl],
+  );
 
   const updateStepData = useCallback((key: string, patch: Record<string, unknown>) => {
     setSaveError(null);
     setStepValidation(null);
-    setFormData((prev) => ({
-      ...prev,
-      [key]: { ...(prev[key] ?? {}), ...patch },
-    }));
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        [key]: { ...(prev[key] ?? {}), ...patch },
+      };
+      formDataRef.current = next;
+      return next;
+    });
   }, []);
 
-  const saveStep = async (nextStep?: number) => {
-    const data = (formData[stepKey] ?? {}) as Record<string, unknown>;
+  const scrollToStatus = () => {
+    requestAnimationFrame(() => {
+      statusAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  };
+
+  const saveStep = async (activeStepKey: string, nextStep?: number) => {
+    const snapshot = formDataRef.current;
+    const data = (snapshot[activeStepKey] ?? {}) as Record<string, unknown>;
     await patchMutation.mutateAsync({
-      step_key: stepKey,
+      step_key: activeStepKey,
       step_data: data,
       nextStep: nextStep ?? step,
     });
   };
 
   const onContinue = async () => {
-    const validation = validateRegisterWizardStep(stepKey, formData);
+    const snapshot = formDataRef.current;
+    const validation = validateRegisterWizardStep(stepKey, snapshot);
     if (validation) {
       setStepValidation(validation);
       setSaveError(null);
+      scrollToStatus();
       return;
     }
     setStepValidation(null);
-    if (step < 8) {
-      await saveStep(step + 1);
-      setStep((s) => Math.min(8, s + 1));
-    } else {
-      await saveStep(8);
-      provisionMutation.mutate();
+    try {
+      if (step < 8) {
+        const next = step + 1;
+        await saveStep(stepKey, next);
+        setStep(next);
+        syncStepInUrl(next);
+      } else {
+        const fullCheck = validateAllRegisterWizardSteps(snapshot);
+        if (fullCheck) {
+          openProvisionIssue(fullCheck);
+          return;
+        }
+        await saveStep(stepKey, 8);
+        try {
+          await provisionMutation.mutateAsync();
+        } catch (e) {
+          openProvisionIssue(validationFromProvisionError(e));
+          scrollToStatus();
+        }
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Could not save this step. Try again.";
+      setSaveError(message);
+      scrollToStatus();
     }
   };
 
   const onBack = () => {
     if (step > 1) {
       setStepValidation(null);
-      setStep((s) => s - 1);
+      const prev = step - 1;
+      setStep(prev);
+      syncStepInUrl(prev);
     }
   };
 
   const persistCurrentStep = async () => {
-    await saveStep(step);
+    await saveStep(stepKey, step);
   };
 
   const closeSaveDraftModal = () => {
@@ -273,6 +376,16 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
         </button>
       </div>
 
+      <RegisterProvisionIssueModal
+        open={provisionIssueOpen}
+        issue={provisionIssue}
+        onClose={() => {
+          setProvisionIssueOpen(false);
+          setProvisionIssue(null);
+        }}
+        onGoToStep={goToWizardStep}
+      />
+
       <RegisterSaveDraftModal
         open={saveDraftOpen}
         pending={saveDraftPending}
@@ -284,6 +397,19 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
       />
 
       <RegisterWizardStepper currentStep={step} />
+
+      {draftQuery.data?.provision_hint ? (
+        <div className="rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-4 py-3 text-sm text-[#1e40af]">
+          {draftQuery.data.provision_hint}
+        </div>
+      ) : null}
+      {draftQuery.data?.tenant_id ? (
+        <div className="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm text-[#166534]">
+          This draft is linked to college tenant{" "}
+          <span className="font-mono font-medium">{draftQuery.data.tenant_id}</span>. Provisioning will continue for that
+          college.
+        </div>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_345px]">
         <div className={cn(saShell.card, "p-6 sm:p-7")}>
@@ -297,8 +423,10 @@ export function RegisterCollegeWizard({ draftId }: { draftId: string }) {
             updateStepData={updateStepData}
           />
 
-          {stepValidation ? <RegisterWizardStepAlert validation={stepValidation} /> : null}
-          {saveError ? <RegisterWizardApiErrorAlert message={saveError} /> : null}
+          <div ref={statusAlertRef}>
+            {stepValidation ? <RegisterWizardStepAlert validation={stepValidation} /> : null}
+            {saveError ? <RegisterWizardApiErrorAlert message={saveError} /> : null}
+          </div>
 
           <RegisterWizardFooter
             draftSavedLabel={`Draft saved ${draftQuery.data?.updated_at_display ?? "just now"}`}

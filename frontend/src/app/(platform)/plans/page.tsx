@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { PlansListScreen } from "@/features/super-admin/components/plans/plans-list-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="plans" />;
+  return <PlansListScreen />;
 }

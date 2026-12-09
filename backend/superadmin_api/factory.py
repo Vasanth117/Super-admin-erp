@@ -24,7 +24,8 @@ from app.core.redis import close_redis, connect_redis, ping_redis
 from app.middleware.demo_mutation_guard import DemoMutationGuardMiddleware
 from app.middleware.rate_limit import LoginRateLimitMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
-from superadmin_api.router import api_router
+from superadmin_api.bootstrap import reload_superadmin_api_router
+from superadmin_api.dev_erp_watch import start_erp_route_watch
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
+    start_erp_route_watch(enabled=get_settings().app_env != "production")  # reload ERP route edits in dev
     await connect_to_mongo()
     await connect_redis()
     yield
@@ -162,5 +164,6 @@ def create_superadmin_app() -> FastAPI:
             ) from exc
         return {"status": "ok", "service": "superadmin"}
 
+    api_router = reload_superadmin_api_router()
     app.include_router(api_router, prefix=settings.api_v1_prefix)
     return app
