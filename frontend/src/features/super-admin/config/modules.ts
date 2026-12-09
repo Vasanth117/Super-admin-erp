@@ -65,7 +65,14 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     title: "Subscription plans",
     description: "Plan catalog, pricing, publication, and versioning.",
     figmaPage: "08 – Subscription Plans",
-    apiHints: ["/platform/catalog/plans"],
+    apiHints: [
+      "/platform/catalog/plans/page",
+      "/platform/catalog/plans/analytics/page",
+      "/platform/catalog/plans/{code}/page",
+      "/platform/catalog/plans/{code}/versions/page",
+      "/platform/catalog/plans/{code}/draft",
+      "/platform/catalog/plans/{code}/publish",
+    ],
   },
   entitlements: {
     title: "Module entitlements",

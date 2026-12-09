@@ -9,11 +9,17 @@ from pathlib import Path
 def drop_cached_erp_platform_routers() -> None:
     """Clear imported platform/CRM routers so ERPSYSTEM edits apply without a full process restart.
 
-    Uvicorn ``--reload`` only watches ``Super-admin-erp/backend``; CRM page routes live under
+    Uvicorn ``--reload`` only watches ``Super-admin-erp/backend``; platform page routes live under
     ``ERPSYSTEM/backend`` and would otherwise stay stale until the worker exits.
     """
     for name in list(sys.modules):
-        if name == "app.modules.platform.router" or name.startswith("app.modules.platform_crm"):
+        if (
+            name == "app.modules.platform.router"
+            or name.startswith("app.modules.platform_crm")
+            or name.startswith("app.modules.subscriptions.plans_page")
+            or name.startswith("app.modules.subscriptions.service")
+            or name.startswith("app.modules.saas_catalog")
+        ):
             del sys.modules[name]
 
 

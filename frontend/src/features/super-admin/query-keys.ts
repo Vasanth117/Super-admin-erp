@@ -18,6 +18,12 @@ export const superAdminQueryKeys = {
   crmColumn: (columnKey: string, filters: Record<string, string | number | undefined>) =>
     ["super-admin", "crm-column", columnKey, filters] as const,
   crmLeadDetail: (leadId: string) => ["super-admin", "crm-lead-detail", leadId] as const,
+  plansPage: (billing: string, limit?: number) =>
+    ["super-admin", "plans-page", billing, limit ?? 4] as const,
+  plansCreateForm: () => ["super-admin", "plans-create-form"] as const,
+  plansAnalyticsPage: () => ["super-admin", "plans-analytics-page"] as const,
+  planEditPage: (code: string) => ["super-admin", "plan-edit-page", code] as const,
+  planVersionsPage: (code: string) => ["super-admin", "plan-versions-page", code] as const,
   registrationWizardConfig: () => ["super-admin", "registration-wizard-config"] as const,
   registrationLocationCountries: () => ["super-admin", "registration-locations", "countries"] as const,
   registrationLocationStates: (country: string) =>
