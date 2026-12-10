@@ -14,12 +14,16 @@ import {
 import { CollegeCell, avatarColorForKey } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
 import { EntitlementsGrantModal } from "@/features/super-admin/components/entitlements/entitlements-grant-modal";
+import { EntitlementsRevokeModal } from "@/features/super-admin/components/entitlements/entitlements-revoke-modal";
 import {
   EntitlementsLegend,
   EntitlementsMatrixCellView,
 } from "@/features/super-admin/components/entitlements/entitlements-matrix-cell";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
-import type { EntitlementsPageQuery } from "@/features/super-admin/types/entitlements-page";
+import type {
+  EntitlementsActiveOverrideRow,
+  EntitlementsPageQuery,
+} from "@/features/super-admin/types/entitlements-page";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -41,6 +45,9 @@ export function EntitlementsListScreen() {
   const [moduleCode, setModuleCode] = useState("");
   const [grantOpen, setGrantOpen] = useState(false);
   const [grantError, setGrantError] = useState<string | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<EntitlementsActiveOverrideRow | null>(null);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
+  const [overrideMenuId, setOverrideMenuId] = useState<string | null>(null);
 
   const filters: EntitlementsPageQuery = useMemo(
     () => ({
@@ -78,8 +85,12 @@ export function EntitlementsListScreen() {
   const revokeMutation = useMutation({
     mutationFn: revokeEntitlementOverride,
     onSuccess: async () => {
+      setRevokeTarget(null);
+      setRevokeError(null);
+      setOverrideMenuId(null);
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "entitlements-page"] });
     },
+    onError: (e) => setRevokeError(e instanceof Error ? e.message : "Could not revoke override"),
   });
 
   if (isLoading && !data) return <Shimmer className="h-[560px] w-full rounded-xl" />;
@@ -99,6 +110,21 @@ export function EntitlementsListScreen() {
           }
         }}
         onSubmit={(payload) => grantMutation.mutate(payload)}
+      />
+      <EntitlementsRevokeModal
+        open={revokeTarget !== null}
+        pending={revokeMutation.isPending}
+        row={revokeTarget}
+        error={revokeError}
+        onClose={() => {
+          if (!revokeMutation.isPending) {
+            setRevokeTarget(null);
+            setRevokeError(null);
+          }
+        }}
+        onConfirm={() => {
+          if (revokeTarget) revokeMutation.mutate(revokeTarget.override_id);
+        }}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-6">
@@ -244,16 +270,47 @@ export function EntitlementsListScreen() {
                     <td className="max-w-[140px] truncate px-2 py-3 text-[#64748b]" title={row.reason}>
                       {row.reason}
                     </td>
-                    <td className="px-2 py-3 text-right">
+                    <td className="relative px-2 py-3 text-right">
                       <button
                         type="button"
                         className="inline-flex size-8 items-center justify-center rounded-lg text-[#64748b] hover:bg-[#f8fafc]"
-                        title="Revoke override"
+                        title="Actions"
+                        aria-expanded={overrideMenuId === row.override_id}
+                        aria-haspopup="menu"
                         disabled={revokeMutation.isPending}
-                        onClick={() => revokeMutation.mutate(row.override_id)}
+                        onClick={() =>
+                          setOverrideMenuId((id) => (id === row.override_id ? null : row.override_id))
+                        }
                       >
                         <MoreHorizontal className="size-4" />
                       </button>
+                      {overrideMenuId === row.override_id ? (
+                        <>
+                          <button
+                            type="button"
+                            className="fixed inset-0 z-10 cursor-default"
+                            aria-label="Close menu"
+                            onClick={() => setOverrideMenuId(null)}
+                          />
+                          <div
+                            role="menu"
+                            className="absolute right-2 top-full z-20 min-w-[148px] rounded-lg border border-[#e8ecf2] bg-white py-1 shadow-lg"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="flex w-full px-3 py-2 text-left text-sm text-[#dc2626] hover:bg-[#fef2f2]"
+                              onClick={() => {
+                                setOverrideMenuId(null);
+                                setRevokeError(null);
+                                setRevokeTarget(row);
+                              }}
+                            >
+                              Revoke
+                            </button>
+                          </div>
+                        </>
+                      ) : null}
                     </td>
                   </tr>
                 ))}

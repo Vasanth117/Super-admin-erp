@@ -265,6 +265,32 @@ Requires **mongod** on `127.0.0.1:27017`. ERP scripts live under `E:\ERPSYSTEM\b
 
 Atlas data cannot be copied from the college network if port 27017 is blocked; use this seed locally, or `mongodump` / `mongorestore` from a machine that can reach Atlas.
 
+### Login breaks after running tests?
+
+Integration tests under `backend/tests/` used to call `delete_many({})` on **every** Beanie collection in whatever database `MONGODB_URL` pointed at (usually `erp`). That removes the platform operator (`vasanth@bench.in`), so `POST /api/auth/login` returns **401 INVALID_CREDENTIALS** until you seed again.
+
+**Fix (in repo):** `backend/tests/conftest.py` forces tests onto **`erp_pytest`** (`mongodb://127.0.0.1:27017/erp_pytest`) unless you set `ERP_TESTS_USE_DEV_DB=true` (avoid that on your dev DB).
+
+**If login already fails**, re-create the operator:
+
+```powershell
+cd e:\Super-admin-erp\backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 E:\ERPSYSTEM\backend\scripts\bootstrap_platform_operator.py
+```
+
+Or run the full seed: `.\scripts\seed-local-superadmin.ps1`
+
+### Payments & revenue (`/payments`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/commerce/payments/page` | GET | `PLATFORM_BILLING_READ` | KPIs (MRR, ARR, NRR, failed payments), collections chart, method mix, recent transactions |
+| `/platform/commerce/payments/offline-record/form` | GET | `PLATFORM_BILLING_READ` | Open invoices + method options for **Record offline payment** |
+| `/platform/commerce/payments/offline-record` | POST | `PLATFORM_BILLING_MANAGE` | Record NEFT/cheque payment (records + verifies, updates invoice) |
+
+Frontend: `PaymentsPageScreen`, `payments-page.ts` API client. Restart API if ERP `platform_commerce` code changed outside Super Admin reload path.
+
 **Project details:**
 Frontend location: `frontend/` (`NEXT_PUBLIC_API_URL` → `http://localhost:8002`)
 Backend location: `backend/superadmin_api` + `E:\ERPSYSTEM\backend`

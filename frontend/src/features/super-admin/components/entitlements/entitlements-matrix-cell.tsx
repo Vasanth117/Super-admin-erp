@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function EntitlementsMatrixCellView({ cell }: { cell: EntitlementsMatrixCell }) {
   if (cell.status === "included") {
     return (
-      <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#ecfdf5] text-[#22c55e]" title="Included in plan">
+      <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#ecfdf5] text-[#22c55e]" title="Included in plan or active override">
         <Check className="size-4 stroke-[2.5]" aria-hidden />
       </span>
     );
