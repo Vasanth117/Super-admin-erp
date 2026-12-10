@@ -41,6 +41,15 @@ const KPI_ICONS: Record<string, LucideIcon> = {
   arr: BadgeIndianRupee,
   outstanding_invoices: ClipboardList,
   renewals_due: RefreshCw,
+  auto_renew_on: RefreshCw,
+  at_risk_renewals: XCircle,
+  gross_renewal_rate: BadgeIndianRupee,
+  billed_this_month: ClipboardList,
+  collected: CheckCircle2,
+  outstanding: Clock3,
+  overdue_30: XCircle,
+  nrr: BadgeIndianRupee,
+  failed_payments: XCircle,
 };
 
 export function kpiIconForKey(key: string): LucideIcon {

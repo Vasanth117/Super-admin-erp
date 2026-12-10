@@ -30,7 +30,7 @@ function buildDonutStops(
 }
 
 export function PlansAnalyticsScreen() {
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.plansAnalyticsPage(),
     queryFn: fetchPlansAnalyticsPage,
   });
@@ -65,14 +65,6 @@ export function PlansAnalyticsScreen() {
         <p className="mt-1 text-sm text-[#64748b]">KPIs, subscriber trends, and revenue mix from live subscription data.</p>
       </div>
 
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Failed to load analytics"}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       {data?.kpis?.length ? (
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">

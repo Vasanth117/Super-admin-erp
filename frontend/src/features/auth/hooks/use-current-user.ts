@@ -33,5 +33,6 @@ export function useCurrentUser(enabled = true) {
     queryFn: fetchCurrentUser,
     enabled: enabled && sessionChecked && Boolean(getAccessToken()),
     staleTime: 60_000,
+    meta: { suppressErrorModal: true },
   });
 }

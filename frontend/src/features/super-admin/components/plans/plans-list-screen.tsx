@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 export function PlansListScreen() {
   const [billing, setBilling] = useState<"annual" | "monthly">("annual");
   const [allPlansOpen, setAllPlansOpen] = useState(false);
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.plansPage(billing, 4),
     queryFn: () => fetchPlansPage(billing, 4),
   });
@@ -81,15 +81,6 @@ export function PlansListScreen() {
           </button>
         ))}
       </div>
-
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load plans."}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-[#64748b]">

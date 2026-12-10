@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { ContractsPageScreen } from "@/features/super-admin/components/contracts/contracts-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="contracts" />;
+  return <ContractsPageScreen />;
 }

@@ -65,7 +65,7 @@ function applyTierDefaults(form: PlansCreateForm, tier: string) {
 export function PlanCreateScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: form, isLoading, isError, error, refetch } = useQuery({
+  const { data: form, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.plansCreateForm(),
     queryFn: fetchPlansCreateForm,
   });
@@ -181,16 +181,7 @@ export function PlanCreateScreen() {
   };
 
   if (isLoading && !form) return <Shimmer className="h-[640px] w-full rounded-xl" />;
-  if (isError || !form) {
-    return (
-      <div className="space-y-3">
-        <p className="text-sm text-[#dc2626]">{error instanceof Error ? error.message : "Could not load create form"}</p>
-        <Button variant="outline" onClick={() => void refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
+  if (!form) return null;
 
   return (
     <div className="min-w-0 space-y-5">
@@ -336,9 +327,6 @@ export function PlanCreateScreen() {
         </div>
       </div>
 
-      {actionError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">{actionError}</p>
-      ) : null}
     </div>
   );
 }

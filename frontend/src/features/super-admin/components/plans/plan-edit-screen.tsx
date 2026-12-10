@@ -139,16 +139,7 @@ export function PlanEditScreen({ planCode }: Props) {
   });
 
   if (isLoading && !data) return <Shimmer className="h-[600px] w-full rounded-xl" />;
-  if (isError || !data) {
-    return (
-      <div className="space-y-3">
-        <p className="text-sm text-[#dc2626]">{error instanceof Error ? error.message : "Plan not found"}</p>
-        <Button variant="outline" onClick={() => void refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
+  if (!data) return null;
 
   const trialOptions = Array.isArray(data.trial_day_options) && data.trial_day_options.length
     ? data.trial_day_options
@@ -339,7 +330,6 @@ export function PlanEditScreen({ planCode }: Props) {
         />
       </div>
 
-      {actionError ? <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">{actionError}</p> : null}
     </div>
   );
 }

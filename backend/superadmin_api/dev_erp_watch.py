@@ -20,6 +20,10 @@ _WATCH_RELATIVE = (
     "app/modules/subscriptions/plans_page_schemas.py",
     "app/modules/platform/router.py",
     "app/modules/platform_crm/router.py",
+    "app/modules/platform_entitlements/router.py",
+    "app/modules/platform_entitlements/entitlements_page_service.py",
+    "app/modules/platform_entitlements/router.py",
+    "app/modules/platform_entitlements/entitlements_page_service.py",
 )
 
 _POLL_SECONDS = 2.0

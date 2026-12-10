@@ -44,6 +44,7 @@ const STATUS_PILL: Record<string, { bg: string; text: string; dot: string }> = {
   upcoming: { bg: "bg-[#fff7ed]", text: "text-[#ea580c]", dot: "bg-[#f59e0b]" },
   muted: { bg: "bg-[#f1f5f9]", text: "text-[#64748b]", dot: "bg-[#94a3b8]" },
   paid: { bg: "bg-[#ecfdf5]", text: "text-[#16a34a]", dot: "bg-[#22c55e]" },
+  success: { bg: "bg-[#ecfdf5]", text: "text-[#16a34a]", dot: "bg-[#22c55e]" },
   issued: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#2563eb]" },
   overdue: { bg: "bg-[#fef2f2]", text: "text-[#dc2626]", dot: "bg-[#ef4444]" },
   high: { bg: "bg-[#fff7ed]", text: "text-[#ea580c]", dot: "bg-[#f59e0b]" },

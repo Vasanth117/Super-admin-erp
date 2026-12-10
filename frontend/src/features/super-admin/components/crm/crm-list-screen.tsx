@@ -49,7 +49,7 @@ export function CrmListScreen() {
     [searchDraft, ownerId, source, region, offset],
   );
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: superAdminQueryKeys.crmPage(filters),
     queryFn: () => fetchCrmPage(filters),
   });
@@ -158,13 +158,6 @@ export function CrmListScreen() {
           ))}
         </div>
       </div>
-
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load CRM."}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>Retry</Button>
-        </p>
-      ) : null}
 
       {isFetching ? <p className="text-xs text-[#94a3b8]">Refreshing…</p> : null}
 

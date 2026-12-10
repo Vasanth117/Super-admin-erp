@@ -69,10 +69,6 @@ export function RegisterProvisioningScreen({ tenantId }: { tenantId: string }) {
         </div>
       ) : null}
 
-      {isError ? (
-        <p className="text-sm text-[#991b1b]">{error instanceof Error ? error.message : "Could not load provisioning status."}</p>
-      ) : null}
-
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className={cn(saShell.card, "p-5 sm:p-6")}>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#64748b]">

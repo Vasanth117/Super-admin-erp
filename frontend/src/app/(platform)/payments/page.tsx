@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { PaymentsPageScreen } from "@/features/super-admin/components/payments/payments-page-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="payments" />;
+export default function PaymentsPage() {
+  return <PaymentsPageScreen />;
 }

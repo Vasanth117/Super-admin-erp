@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function PlansAllModal({ open, billing, total, onClose }: Props) {
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.plansPage(billing, 0),
     queryFn: () => fetchPlansPage(billing, 0),
     enabled: open,
@@ -41,9 +41,6 @@ export function PlansAllModal({ open, billing, total, onClose }: Props) {
         </div>
         <div className="flex-1 overflow-y-auto p-5">
           {isLoading ? <Shimmer className="h-48 w-full rounded-xl" /> : null}
-          {isError ? (
-            <p className="text-sm text-[#dc2626]">{error instanceof Error ? error.message : "Could not load plans"}</p>
-          ) : null}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data?.plans.map((plan) => (
               <PlansPlanCardView key={plan.plan_id} plan={plan} />

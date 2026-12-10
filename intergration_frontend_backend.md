@@ -265,6 +265,56 @@ Requires **mongod** on `127.0.0.1:27017`. ERP scripts live under `E:\ERPSYSTEM\b
 
 Atlas data cannot be copied from the college network if port 27017 is blocked; use this seed locally, or `mongodump` / `mongorestore` from a machine that can reach Atlas.
 
+### Login breaks after running tests?
+
+Integration tests under `backend/tests/` used to call `delete_many({})` on **every** Beanie collection in whatever database `MONGODB_URL` pointed at (usually `erp`). That removes the platform operator (`vasanth@bench.in`), so `POST /api/auth/login` returns **401 INVALID_CREDENTIALS** until you seed again.
+
+**Fix (in repo):** `backend/tests/conftest.py` forces tests onto **`erp_pytest`** (`mongodb://127.0.0.1:27017/erp_pytest`) unless you set `ERP_TESTS_USE_DEV_DB=true` (avoid that on your dev DB).
+
+**If login already fails**, re-create the operator:
+
+```powershell
+cd e:\Super-admin-erp\backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 E:\ERPSYSTEM\backend\scripts\bootstrap_platform_operator.py
+```
+
+Or run the full seed: `.\scripts\seed-local-superadmin.ps1`
+
+### Payments & revenue (`/payments`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/commerce/payments/page` | GET | `PLATFORM_BILLING_READ` | KPIs (MRR, ARR, NRR, failed payments), collections chart, method mix, recent transactions |
+| `/platform/commerce/payments/offline-record/form` | GET | `PLATFORM_BILLING_READ` | Open invoices + method options for **Record offline payment** |
+| `/platform/commerce/payments/offline-record` | POST (multipart) | `PLATFORM_BILLING_MANAGE` | Record NEFT/cheque payment; optional `proof` file (PDF/image, ≤15 MB) |
+| `/platform/commerce/payments/{payment_id}/proof` | GET | `PLATFORM_BILLING_READ` | Download saved proof attachment |
+
+Frontend: `PaymentsPageScreen`, `payments-page.ts` API client. Restart API if ERP `platform_commerce` code changed outside Super Admin reload path.
+
+**Commerce tests** (from `e:\Super-admin-erp\backend`, `PYTHONPATH=E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend`):
+
+```powershell
+py -3 -m pytest tests/test_saas_invoice_pdf.py tests/test_platform_billing_invoices.py tests/test_platform_payments_page.py tests/test_platform_payments_integration.py tests/test_platform_entitlements.py -q
+```
+
+Covers invoice PDF (tax template + plan modules), billing list/detail, payments KPIs/charts/transactions, offline payment → paid invoice, entitlements module grants.
+
+### Contracts & renewals (`/contracts`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/commerce/contracts/page` | GET | `PLATFORM_CONTRACT_READ` | KPIs (30d renewals, auto-renew %, at-risk, gross renewal rate), renewal calendar/list, at-risk sidebar |
+| `/platform/commerce/contracts/{id}/page` | GET | `PLATFORM_CONTRACT_READ` | Contract terms, documents, history timeline, action flags |
+| `/platform/commerce/contracts/{id}/auto-renew` | PATCH | `PLATFORM_CONTRACT_MANAGE` | Toggle subscription `cancel_at_period_end` for linked college |
+| `/platform/commerce/contracts/{id}/start-renewal` | POST | `PLATFORM_CONTRACT_MANAGE` | Start renewal workflow (audit + renewal notice events) |
+
+Frontend: `ContractsPageScreen`, `ContractDetailScreen`, `contracts-page.ts`. Detail route: `/contracts/[contractId]`. **New contract** → CRM (`/crm`) until quotation→contract wizard ships.
+
+```powershell
+py -3 -m pytest tests/test_platform_contracts_page.py -q
+```
+
 **Project details:**
 Frontend location: `frontend/` (`NEXT_PUBLIC_API_URL` → `http://localhost:8002`)
 Backend location: `backend/superadmin_api` + `E:\ERPSYSTEM\backend`

@@ -15,7 +15,6 @@ import {
   defaultDashboardFilters,
   type DashboardAppliedFilters,
 } from "@/features/super-admin/types/dashboard-filters";
-import { saShell } from "@/features/super-admin/styles/tokens";
 import { Button } from "@/components/ui/button";
 
 function greetingPrefix(): string {
@@ -29,7 +28,7 @@ export function PlatformDashboardScreen() {
   const { data: user } = useCurrentUser();
   const [filters, setFilters] = useState<DashboardAppliedFilters>(defaultDashboardFilters);
 
-  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: superAdminQueryKeys.dashboardPage(filters),
     queryFn: () => fetchPlatformDashboardPage(filters),
   });
@@ -89,10 +88,6 @@ export function PlatformDashboardScreen() {
         onChange={setFilters}
       />
 
-      {isError ? (
-        <ExportErrorBlock error={error} onRetry={() => void refetch()} />
-      ) : null}
-
       {showSkeleton ? <DashboardPageSkeleton /> : null}
 
       {page && !showSkeleton ? (
@@ -114,24 +109,6 @@ export function PlatformDashboardScreen() {
           onMrrMonthsChange={(months) => setFilters((prev) => ({ ...prev, months }))}
         />
       ) : null}
-    </div>
-  );
-}
-
-function ExportErrorBlock({
-  error,
-  onRetry,
-}: {
-  error: unknown;
-  onRetry: () => void;
-}) {
-  const message = error instanceof Error ? error.message : "Could not load dashboard.";
-  return (
-    <div className={`${saShell.card} border-[#fecaca] bg-[#fef2f2] p-4`}>
-      <p className="text-sm font-medium text-[#991b1b]">{message}</p>
-      <Button type="button" variant="outline" className="mt-3 h-8" onClick={onRetry}>
-        Retry
-      </Button>
     </div>
   );
 }

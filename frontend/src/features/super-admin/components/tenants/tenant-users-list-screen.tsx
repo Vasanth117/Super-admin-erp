@@ -100,15 +100,7 @@ export function TenantUsersListScreen({
           </label>
         </div>
 
-        {isError ? (
-          <div className="px-5 py-10 text-center text-sm text-[#64748b]">
-            Could not load users.
-            <Button type="button" variant="outline" className="mt-3 h-9" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </div>
-        ) : (
-          <>
+        <>
             <TenantUsersListTable rows={data?.rows ?? []} isLoading={isLoading} dimmed={isFetching} />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f5f9] px-5 py-3 text-xs text-[#64748b]">
               <p>
@@ -150,7 +142,6 @@ export function TenantUsersListScreen({
               </div>
             </div>
           </>
-        )}
       </div>
     </div>
   );

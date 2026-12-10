@@ -38,7 +38,7 @@ export function LifecycleColumnModal({
   onExtend,
   onReactivate,
 }: Props) {
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.lifecycleColumn(columnKey ?? "", 100, 0),
     queryFn: () => fetchLifecycleColumnPage(columnKey!, { limit: 100, offset: 0 }),
     enabled: open && Boolean(columnKey),
@@ -72,15 +72,7 @@ export function LifecycleColumnModal({
               ))}
             </div>
           ) : null}
-          {isError ? (
-            <p className="text-sm text-[#dc2626]">
-              {error instanceof Error ? error.message : "Could not load colleges."}
-              <button type="button" className="mt-2 block text-[#2563eb] underline" onClick={() => void refetch()}>
-                Retry
-              </button>
-            </p>
-          ) : null}
-          {!isLoading && !isError && (data?.cards.length ?? 0) === 0 ? (
+          {!isLoading && (data?.cards.length ?? 0) === 0 ? (
             <p className="py-12 text-center text-sm text-[#94a3b8]">No colleges in this stage.</p>
           ) : null}
           <div className="flex flex-col gap-3">

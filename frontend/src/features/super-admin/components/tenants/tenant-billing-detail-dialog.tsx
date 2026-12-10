@@ -35,7 +35,7 @@ export function TenantBillingDetailDialog({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.tenantBillingDetail(tenantId, activity?.activity_id, activity?.activity_type),
     queryFn: () =>
       fetchTenantBillingActivityDetail(tenantId, activity!.activity_id, activity!.activity_type),
@@ -104,13 +104,6 @@ export function TenantBillingDetailDialog({
             <div className="space-y-3">
               <Shimmer className="h-4 w-full" />
               <Shimmer className="h-4 w-3/4" variant="muted" />
-            </div>
-          ) : isError ? (
-            <div className="text-center text-sm text-[#64748b]">
-              Could not load details.
-              <Button type="button" variant="outline" className="mt-3 h-9" onClick={() => refetch()}>
-                Retry
-              </Button>
             </div>
           ) : data ? (
             <>
