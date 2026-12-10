@@ -85,7 +85,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
     }
   }, [searchParams]);
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.tenantDetailPage(tenantId),
     queryFn: () => fetchTenantDetailPage(tenantId),
   });
@@ -116,16 +116,10 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
     return <TenantDetailSkeleton />;
   }
 
-  if (isError || !data) {
+  if (!data) {
     return (
       <div className="space-y-4">
         <SuperAdminPageBackLink href="/tenants" label="Colleges / Tenants" />
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load college."}
-          <Button type="button" variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
       </div>
     );
   }

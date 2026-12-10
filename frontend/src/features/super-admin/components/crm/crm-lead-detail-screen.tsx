@@ -30,7 +30,7 @@ export function CrmLeadDetailScreen({ leadId }: Props) {
   const [tenantCode, setTenantCode] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.crmLeadDetail(leadId),
     queryFn: () => fetchCrmLeadDetailPage(leadId),
   });
@@ -61,19 +61,11 @@ export function CrmLeadDetailScreen({ leadId }: Props) {
     return <Shimmer className="h-[520px] w-full rounded-xl" />;
   }
 
-  if (isError || !data) {
+  if (!data) {
     return (
-      <div className="space-y-3">
-        <Link href="/crm" className="text-sm font-medium text-[#2563eb]">
-          ← Leads &amp; CRM
-        </Link>
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Lead not found."}
-        </p>
-        <Button variant="outline" onClick={() => void refetch()}>
-          Retry
-        </Button>
-      </div>
+      <Link href="/crm" className="text-sm font-medium text-[#2563eb]">
+        ← Leads &amp; CRM
+      </Link>
     );
   }
 

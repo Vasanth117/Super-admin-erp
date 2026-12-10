@@ -20,7 +20,7 @@ export function TenantDetailUsersPanel({ tenantId }: { tenantId: string }) {
   const searchParams = useSearchParams();
   const [dialogGroup, setDialogGroup] = useState<TenantUsersGroupRow | null>(null);
 
-  const { data: summary, isLoading, isError, error, refetch } = useQuery({
+  const { data: summary, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.tenantUsersPage(tenantId, { summary_only: "1" }),
     queryFn: () => fetchTenantUsersSummary(tenantId),
   });
@@ -76,15 +76,7 @@ export function TenantDetailUsersPanel({ tenantId }: { tenantId: string }) {
           </p>
         </div>
 
-        {isError ? (
-          <div className="px-5 py-10 text-center text-sm text-[#64748b]">
-            Could not load user groups.
-            {error instanceof Error ? <span className="mt-1 block text-xs">{error.message}</span> : null}
-            <Button type="button" variant="outline" className="mt-3 h-9" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </div>
-        ) : (
+        {!isLoading ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-[#f1f5f9] text-xs text-[#64748b]">
@@ -140,6 +132,10 @@ export function TenantDetailUsersPanel({ tenantId }: { tenantId: string }) {
                     ))}
               </tbody>
             </table>
+          </div>
+        ) : (
+          <div className="px-5 py-8">
+            <Shimmer className="h-24 w-full" />
           </div>
         )}
       </div>

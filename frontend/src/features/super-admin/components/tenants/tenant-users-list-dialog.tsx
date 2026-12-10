@@ -158,17 +158,7 @@ export function TenantUsersListDialog({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {isError ? (
-            <div className="px-5 py-10 text-center text-sm text-[#64748b]">
-              Could not load list.
-              {error instanceof Error ? <span className="mt-1 block text-xs">{error.message}</span> : null}
-              <Button type="button" variant="outline" className="mt-3 h-9" onClick={() => refetch()}>
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <TenantUsersListTable rows={data?.rows ?? []} isLoading={isLoading} dimmed={isFetching} />
-          )}
+          <TenantUsersListTable rows={data?.rows ?? []} isLoading={isLoading} dimmed={isFetching} />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f5f9] px-5 py-3 text-xs text-[#64748b]">

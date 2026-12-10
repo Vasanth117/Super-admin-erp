@@ -1,15 +1,18 @@
 "use client";
 
-import { Calendar, FileText, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Calendar, FileText, Upload, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { PaymentsOfflineRecordForm } from "@/features/super-admin/types/payments-page";
+
+const MAX_PROOF_BYTES = 15 * 1024 * 1024;
+const ACCEPT_PROOF = ".pdf,.png,.jpg,.jpeg,.webp";
 
 type Props = {
   open: boolean;
   pending: boolean;
   form: PaymentsOfflineRecordForm | undefined;
-  error: string | null;
   onClose: () => void;
   onSubmit: (payload: {
     invoice_id: string;
@@ -17,6 +20,7 @@ type Props = {
     method: string;
     provider_ref: string;
     payment_date: string;
+    proofFile?: File | null;
   }) => void;
 };
 
@@ -32,12 +36,26 @@ function parseInrInput(raw: string): number | null {
   return rupees * 100;
 }
 
-export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSubmit }: Props) {
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function fileTypeLabel(name: string): string {
+  const ext = name.split(".").pop()?.toUpperCase();
+  return ext === "PDF" ? "PDF" : ext ?? "File";
+}
+
+export function PaymentsOfflineModal({ open, pending, form, onClose, onSubmit }: Props) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [invoiceId, setInvoiceId] = useState("");
   const [amountText, setAmountText] = useState("");
   const [paymentDate, setPaymentDate] = useState("");
   const [method, setMethod] = useState("neft");
   const [providerRef, setProviderRef] = useState("");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofError, setProofError] = useState<string | null>(null);
 
   const selectedInvoice = useMemo(
     () => form?.invoice_options.find((o) => o.value === invoiceId),
@@ -52,6 +70,8 @@ export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSu
     setPaymentDate(form.default_payment_date);
     setMethod(form.method_options[0]?.value ?? "neft");
     setProviderRef("");
+    setProofFile(null);
+    setProofError(null);
   }, [open, form]);
 
   useEffect(() => {
@@ -63,6 +83,21 @@ export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSu
   if (!open) return null;
 
   const amountCents = parseInrInput(amountText);
+
+  function pickProof(file: File | undefined) {
+    if (!file) return;
+    setProofError(null);
+    if (file.size > MAX_PROOF_BYTES) {
+      setProofError("File must be 15 MB or smaller.");
+      return;
+    }
+    const ext = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
+    if (!ACCEPT_PROOF.split(",").includes(ext)) {
+      setProofError("Use PDF, PNG, JPG, or WEBP.");
+      return;
+    }
+    setProofFile(file);
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
@@ -112,6 +147,15 @@ export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSu
                 </option>
               ))}
             </select>
+            {!form?.invoice_options.length ? (
+              <p className="mt-2 text-xs text-[#64748b]">
+                Issue an invoice from{" "}
+                <Link href="/billing" className="font-medium text-[#2563eb] hover:underline">
+                  Billing & invoices
+                </Link>{" "}
+                first, then return here to record payment.
+              </p>
+            ) : null}
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -169,13 +213,53 @@ export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSu
 
           <div>
             <p className="text-sm font-medium text-[#334155]">Proof of payment</p>
-            <div className="mt-1.5 flex items-center gap-3 rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] px-4 py-3 text-sm text-[#64748b]">
-              <FileText className="size-8 shrink-0 text-[#2563eb]" aria-hidden />
-              <p>Attach NEFT advice or cheque scan (coming soon). UTR is required to record payment today.</p>
-            </div>
+            <input
+              ref={inputRef}
+              type="file"
+              accept={ACCEPT_PROOF}
+              className="sr-only"
+              disabled={pending}
+              onChange={(e) => {
+                pickProof(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {proofFile ? (
+              <div className="mt-1.5 flex items-center gap-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3">
+                <FileText className="size-9 shrink-0 text-[#2563eb]" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#0f172a]">{proofFile.name}</p>
+                  <p className="text-xs text-[#64748b]">
+                    {fileTypeLabel(proofFile.name)} · {formatFileSize(proofFile.size)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-[#64748b] hover:bg-white"
+                  aria-label="Remove file"
+                  onClick={() => setProofFile(null)}
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => inputRef.current?.click()}
+                className="mt-1.5 flex w-full items-center gap-3 rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] px-4 py-4 text-left text-sm text-[#64748b] transition-colors hover:border-[#94a3b8] hover:bg-[#f1f5f9]"
+              >
+                <Upload className="size-5 shrink-0 text-[#2563eb]" aria-hidden />
+                <span>
+                  <span className="font-medium text-[#334155]">Upload NEFT advice or cheque scan</span>
+                  <span className="mt-0.5 block text-xs">PDF or image, up to 15 MB (optional)</span>
+                </span>
+              </button>
+            )}
+            {proofError ? <p className="mt-2 text-xs font-medium text-[#dc2626]">{proofError}</p> : null}
           </div>
 
-          {error ? <p className="text-sm font-medium text-[#dc2626]">{error}</p> : null}
         </div>
 
         <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-[#f1f5f9] bg-white px-6 py-4 sm:flex-row sm:justify-end">
@@ -200,6 +284,7 @@ export function PaymentsOfflineModal({ open, pending, form, error, onClose, onSu
                 method,
                 provider_ref: providerRef.trim(),
                 payment_date: paymentDate.trim(),
+                proofFile,
               });
             }}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-[#2563eb] px-5 text-sm font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"

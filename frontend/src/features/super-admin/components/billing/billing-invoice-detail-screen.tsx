@@ -50,7 +50,6 @@ export function BillingInvoiceDetailScreen({
   const queryClient = useQueryClient();
   const [voidOpen, setVoidOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [resendOpen, setResendOpen] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -60,7 +59,7 @@ export function BillingInvoiceDetailScreen({
     tone: "success" | "error";
   }>({ open: false, title: "", message: "", tone: "success" });
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.billingInvoiceDetail(invoiceId),
     queryFn: () => fetchInvoiceDetailPage(invoiceId),
   });
@@ -69,12 +68,10 @@ export function BillingInvoiceDetailScreen({
     mutationFn: (payload: { reason_code: string; reason_detail: string }) => voidInvoice(invoiceId, payload),
     onSuccess: async () => {
       setVoidOpen(false);
-      setActionError(null);
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "billing-page"] });
       await queryClient.invalidateQueries({ queryKey: superAdminQueryKeys.billingInvoiceDetail(invoiceId) });
       router.push("/billing");
     },
-    onError: (e) => setActionError(e instanceof Error ? e.message : "Could not void invoice"),
   });
 
   const payMutation = useMutation({
@@ -82,7 +79,6 @@ export function BillingInvoiceDetailScreen({
       recordInvoicePayment(invoiceId, { amount_cents: payload.amount_cents, provider_ref: payload.provider_ref }),
     onSuccess: async () => {
       setPayOpen(false);
-      setActionError(null);
       setFeedback({
         open: true,
         title: "Payment recorded",
@@ -92,7 +88,6 @@ export function BillingInvoiceDetailScreen({
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "billing-page"] });
       await queryClient.invalidateQueries({ queryKey: superAdminQueryKeys.billingInvoiceDetail(invoiceId) });
     },
-    onError: (e) => setActionError(e instanceof Error ? e.message : "Could not record payment"),
   });
 
   const consumedInitialAction = useRef(false);
@@ -102,16 +97,9 @@ export function BillingInvoiceDetailScreen({
     consumedInitialAction.current = true;
     const action = initialAction.toLowerCase();
     if (action === "pdf" || action === "download") setPdfOpen(true);
-    else if (action === "resend") {
-      setActionError(null);
-      setResendOpen(true);
-    } else if (action === "pay" || action === "record-payment") {
-      setActionError(null);
-      setPayOpen(true);
-    } else if (action === "void") {
-      setActionError(null);
-      setVoidOpen(true);
-    }
+    else if (action === "resend") setResendOpen(true);
+    else if (action === "pay" || action === "record-payment") setPayOpen(true);
+    else if (action === "void") setVoidOpen(true);
     router.replace(`/billing/${encodeURIComponent(invoiceId)}`, { scroll: false });
   }, [data, initialAction, invoiceId, router]);
 
@@ -119,7 +107,6 @@ export function BillingInvoiceDetailScreen({
     mutationFn: () => resendInvoice(invoiceId),
     onSuccess: () => {
       setResendOpen(false);
-      setActionError(null);
       const email = data?.billing_email?.trim();
       setFeedback({
         open: true,
@@ -130,21 +117,10 @@ export function BillingInvoiceDetailScreen({
         tone: "success",
       });
     },
-    onError: (e) => setActionError(e instanceof Error ? e.message : "Resend failed"),
   });
 
   if (isLoading && !data) return <Shimmer className="h-[560px] w-full rounded-xl" />;
-
-  if (isError || !data) {
-    return (
-      <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-        {error instanceof Error ? error.message : "Invoice not found"}
-        <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-          Retry
-        </Button>
-      </p>
-    );
-  }
+  if (!data) return null;
 
   return (
     <div className="min-w-0 space-y-6">
@@ -153,12 +129,9 @@ export function BillingInvoiceDetailScreen({
         pending={voidMutation.isPending}
         invoiceNumber={data.invoice_number}
         creditPreview={data.total_display}
-        error={voidOpen ? actionError : null}
+        error={null}
         onClose={() => {
-          if (!voidMutation.isPending) {
-            setVoidOpen(false);
-            setActionError(null);
-          }
+          if (!voidMutation.isPending) setVoidOpen(false);
         }}
         onConfirm={(reason_code, reason_detail) => voidMutation.mutate({ reason_code, reason_detail })}
       />
@@ -173,12 +146,9 @@ export function BillingInvoiceDetailScreen({
         pending={resendMutation.isPending}
         invoiceNumber={data.invoice_number}
         billingEmail={data.billing_email}
-        error={resendOpen ? actionError : null}
+        error={null}
         onClose={() => {
-          if (!resendMutation.isPending) {
-            setResendOpen(false);
-            setActionError(null);
-          }
+          if (!resendMutation.isPending) setResendOpen(false);
         }}
         onConfirm={() => resendMutation.mutate()}
       />
@@ -195,12 +165,9 @@ export function BillingInvoiceDetailScreen({
         invoiceNumber={data.invoice_number}
         amountDueDisplay={data.amount_due_display}
         amountDueCents={data.amount_due_cents}
-        error={payOpen ? actionError : null}
+        error={null}
         onClose={() => {
-          if (!payMutation.isPending) {
-            setPayOpen(false);
-            setActionError(null);
-          }
+          if (!payMutation.isPending) setPayOpen(false);
         }}
         onConfirm={(amount_cents, provider_ref) => payMutation.mutate({ amount_cents, provider_ref })}
       />
@@ -229,10 +196,7 @@ export function BillingInvoiceDetailScreen({
             <button
               type="button"
               className={BTN_OUTLINE}
-              onClick={() => {
-                setActionError(null);
-                setResendOpen(true);
-              }}
+              onClick={() => setResendOpen(true)}
             >
               <Mail className="size-4 shrink-0 opacity-80" aria-hidden />
               Resend
@@ -243,10 +207,7 @@ export function BillingInvoiceDetailScreen({
               <button
                 type="button"
                 className={BTN_PRIMARY}
-                onClick={() => {
-                  setActionError(null);
-                  setPayOpen(true);
-                }}
+                onClick={() => setPayOpen(true)}
               >
                 <Banknote className="size-4 shrink-0 opacity-90" aria-hidden />
                 Record payment
@@ -258,10 +219,7 @@ export function BillingInvoiceDetailScreen({
               <button
                 type="button"
                 className={BTN_DANGER}
-                onClick={() => {
-                  setActionError(null);
-                  setVoidOpen(true);
-                }}
+                onClick={() => setVoidOpen(true)}
               >
                 <Ban className="size-4 shrink-0 opacity-90" aria-hidden />
                 Void invoice

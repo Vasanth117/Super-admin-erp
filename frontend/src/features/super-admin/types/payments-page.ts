@@ -74,4 +74,10 @@ export type PaymentsOfflineRecordResult = {
   payment_id: string;
   invoice_status: string;
   amount_paid_display: string;
+  proof_attached?: boolean;
+  proof_file_name?: string | null;
+};
+
+export type PaymentsOfflineRecordInput = PaymentsOfflineRecordPayload & {
+  proofFile?: File | null;
 };

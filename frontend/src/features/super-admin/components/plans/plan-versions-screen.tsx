@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 type Props = { planCode: string; embedded?: boolean };
 
 export function PlanVersionsScreen({ planCode, embedded }: Props) {
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.planVersionsPage(planCode),
     queryFn: () => fetchPlanVersionsPage(planCode),
   });
@@ -38,14 +38,6 @@ export function PlanVersionsScreen({ planCode, embedded }: Props) {
         <h2 className="text-lg font-semibold text-[#0f172a]">{data?.plan_name ?? planCode}</h2>
       )}
 
-      {isError ? (
-        <p className="text-sm text-[#dc2626]">
-          {error instanceof Error ? error.message : "Failed to load versions"}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className={cn(saShell.card, "overflow-x-auto")}>
         <table className="w-full min-w-[900px] text-left text-sm">

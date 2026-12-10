@@ -128,10 +128,6 @@ export function TenantAuditDetailDialog({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {isLoading ? (
             <Shimmer className="h-20 w-full" />
-          ) : isError ? (
-            <Button type="button" variant="outline" className="h-9" onClick={() => refetch()}>
-              Retry
-            </Button>
           ) : isQuery && queryDetail.data ? (
             <>
               <p className="whitespace-pre-wrap text-sm text-[#334155]">{queryDetail.data.description}</p>

@@ -41,7 +41,7 @@ export function LifecycleListScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [columnModal, setColumnModal] = useState<LifecycleBoardColumn | null>(null);
 
-  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: superAdminQueryKeys.lifecyclePage(),
     queryFn: fetchLifecyclePage,
   });
@@ -174,14 +174,6 @@ export function LifecycleListScreen() {
         <p className="text-xs text-[#94a3b8]">Refreshing…</p>
       ) : null}
 
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load lifecycle board."}
-          <Button type="button" variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       {page?.kpis?.length ? (
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-5">

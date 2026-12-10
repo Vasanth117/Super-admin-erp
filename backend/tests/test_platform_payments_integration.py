@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from io import BytesIO
 from uuid import uuid4
 
 import pytest
+from starlette.datastructures import UploadFile
 import pytest_asyncio
 from beanie import PydanticObjectId
 
@@ -95,6 +97,11 @@ async def test_offline_payment_updates_invoice_and_payments_page(db_ready) -> No
     form = await get_offline_record_form(_owner_scope())
     assert any(o.invoice_number == inv.invoice_number for o in form.invoice_options)
 
+    proof = UploadFile(
+        file=BytesIO(b"%PDF-1.4\n% payment proof"),
+        filename="neft-advice.pdf",
+        headers={"content-type": "application/pdf"},
+    )
     result = await record_offline_payment_page(
         _owner_scope(),
         PaymentsOfflineRecordRequest(
@@ -102,10 +109,21 @@ async def test_offline_payment_updates_invoice_and_payments_page(db_ready) -> No
             amount_cents=outstanding,
             method=PaymentMethod.NEFT.value,
             provider_ref="UTIB00011846620",
+            payment_date="10 Dec 2026",
         ),
+        proof_upload=proof,
     )
     assert result.payment_id
     assert result.invoice_status == SaasInvoiceStatus.PAID.value
+    assert result.proof_attached is True
+    assert result.proof_file_name == "neft-advice.pdf"
+
+    from app.modules.platform_commerce.payments_page_service import get_payment_proof_file
+
+    data, mime, name = await get_payment_proof_file(_owner_scope(), result.payment_id)
+    assert mime == "application/pdf"
+    assert name == "neft-advice.pdf"
+    assert data.startswith(b"%PDF")
 
     page = await get_payments_page(_owner_scope(), limit=10)
     assert page.payment_methods.total_payments >= 1
@@ -115,4 +133,4 @@ async def test_offline_payment_updates_invoice_and_payments_page(db_ready) -> No
     assert pdf_bytes.startswith(b"%PDF")
     assert filename.endswith(".pdf")
     assert b"Platform modules included" in pdf_bytes
-    assert b"Students" in pdf_bytes or b"students" in pdf_bytes.lower()
+    assert b"Student Management" in pdf_bytes

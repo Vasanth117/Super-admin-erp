@@ -27,7 +27,7 @@ type Props = {
 
 export function CrmColumnModal({ open, column, filters, onClose }: Props) {
   const key = column?.key ?? "new";
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.crmColumn(key, filters),
     queryFn: () => fetchCrmColumnPage(key, filters),
     enabled: open && Boolean(column),
@@ -49,7 +49,6 @@ export function CrmColumnModal({ open, column, filters, onClose }: Props) {
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {isLoading ? <Shimmer className="h-24 w-full rounded-xl" /> : null}
-          {isError ? <p className="text-sm text-[#dc2626]">{error instanceof Error ? error.message : "Failed to load"}</p> : null}
           {data?.cards.map((card) => <CrmLeadBoardCardView key={card.lead_id} card={card} />)}
         </div>
       </div>

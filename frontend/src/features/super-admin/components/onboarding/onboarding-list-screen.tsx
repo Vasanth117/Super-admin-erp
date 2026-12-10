@@ -62,7 +62,7 @@ export function OnboardingListScreen() {
     },
   });
 
-  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: superAdminQueryKeys.onboardingPage(),
     queryFn: () => fetchOnboardingPage(),
   });
@@ -133,14 +133,6 @@ export function OnboardingListScreen() {
         </div>
       ) : null}
 
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load onboarding."}
-          <Button type="button" variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className={cn(saShell.card, "overflow-hidden")}>
         <div className="border-b border-[#f1f5f9] px-5 py-4">

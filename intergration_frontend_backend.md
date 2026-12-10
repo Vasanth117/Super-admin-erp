@@ -287,9 +287,33 @@ Or run the full seed: `.\scripts\seed-local-superadmin.ps1`
 |----------|--------|------------|---------|
 | `/platform/commerce/payments/page` | GET | `PLATFORM_BILLING_READ` | KPIs (MRR, ARR, NRR, failed payments), collections chart, method mix, recent transactions |
 | `/platform/commerce/payments/offline-record/form` | GET | `PLATFORM_BILLING_READ` | Open invoices + method options for **Record offline payment** |
-| `/platform/commerce/payments/offline-record` | POST | `PLATFORM_BILLING_MANAGE` | Record NEFT/cheque payment (records + verifies, updates invoice) |
+| `/platform/commerce/payments/offline-record` | POST (multipart) | `PLATFORM_BILLING_MANAGE` | Record NEFT/cheque payment; optional `proof` file (PDF/image, ≤15 MB) |
+| `/platform/commerce/payments/{payment_id}/proof` | GET | `PLATFORM_BILLING_READ` | Download saved proof attachment |
 
 Frontend: `PaymentsPageScreen`, `payments-page.ts` API client. Restart API if ERP `platform_commerce` code changed outside Super Admin reload path.
+
+**Commerce tests** (from `e:\Super-admin-erp\backend`, `PYTHONPATH=E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend`):
+
+```powershell
+py -3 -m pytest tests/test_saas_invoice_pdf.py tests/test_platform_billing_invoices.py tests/test_platform_payments_page.py tests/test_platform_payments_integration.py tests/test_platform_entitlements.py -q
+```
+
+Covers invoice PDF (tax template + plan modules), billing list/detail, payments KPIs/charts/transactions, offline payment → paid invoice, entitlements module grants.
+
+### Contracts & renewals (`/contracts`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/commerce/contracts/page` | GET | `PLATFORM_CONTRACT_READ` | KPIs (30d renewals, auto-renew %, at-risk, gross renewal rate), renewal calendar/list, at-risk sidebar |
+| `/platform/commerce/contracts/{id}/page` | GET | `PLATFORM_CONTRACT_READ` | Contract terms, documents, history timeline, action flags |
+| `/platform/commerce/contracts/{id}/auto-renew` | PATCH | `PLATFORM_CONTRACT_MANAGE` | Toggle subscription `cancel_at_period_end` for linked college |
+| `/platform/commerce/contracts/{id}/start-renewal` | POST | `PLATFORM_CONTRACT_MANAGE` | Start renewal workflow (audit + renewal notice events) |
+
+Frontend: `ContractsPageScreen`, `ContractDetailScreen`, `contracts-page.ts`. Detail route: `/contracts/[contractId]`. **New contract** → CRM (`/crm`) until quotation→contract wizard ships.
+
+```powershell
+py -3 -m pytest tests/test_platform_contracts_page.py -q
+```
 
 **Project details:**
 Frontend location: `frontend/` (`NEXT_PUBLIC_API_URL` → `http://localhost:8002`)

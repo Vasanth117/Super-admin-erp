@@ -4,6 +4,7 @@ import { Download, ExternalLink, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { fetchInvoicePdfBlob } from "@/features/super-admin/api/billing-page";
+import { usePlatformError } from "@/features/super-admin/components/shared/platform-error-provider";
 
 type Props = {
   open: boolean;
@@ -13,13 +14,14 @@ type Props = {
 };
 
 export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose }: Props) {
+  const { showError } = usePlatformError();
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      setError(null);
+      setLoadFailed(false);
       if (pdfUrl) {
         URL.revokeObjectURL(pdfUrl);
         setPdfUrl(null);
@@ -29,7 +31,7 @@ export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose
 
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setLoadFailed(false);
 
     void fetchInvoicePdfBlob(invoiceId, true)
       .then((blob) => {
@@ -39,7 +41,8 @@ export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose
       })
       .catch((e) => {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : "Could not load PDF preview");
+          setLoadFailed(true);
+          showError(e);
         }
       })
       .finally(() => {
@@ -49,7 +52,7 @@ export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose
     return () => {
       cancelled = true;
     };
-  }, [open, invoiceId]);
+  }, [open, invoiceId, showError]);
 
   useEffect(() => {
     return () => {
@@ -71,7 +74,7 @@ export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Download failed");
+      showError(e);
     }
   }
 
@@ -118,10 +121,12 @@ export function BillingInvoicePdfModal({ open, invoiceId, invoiceNumber, onClose
           {loading ? (
             <p className="flex h-full items-center justify-center text-sm text-[#64748b]">Loading preview…</p>
           ) : null}
-          {error ? (
-            <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">{error}</p>
+          {!loading && loadFailed ? (
+            <p className="flex h-full items-center justify-center text-sm text-[#64748b]">
+              Preview is unavailable. Close this window and try again, or download the PDF.
+            </p>
           ) : null}
-          {!loading && !error && pdfUrl ? (
+          {!loading && !loadFailed && pdfUrl ? (
             <iframe
               title={`PDF preview ${invoiceNumber}`}
               src={pdfUrl}

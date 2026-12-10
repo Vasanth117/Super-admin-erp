@@ -61,7 +61,7 @@ export function EntitlementsListScreen() {
     [searchDraft, planCode, moduleCode, tenantIdParam],
   );
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.entitlementsPage(filters),
     queryFn: () => fetchEntitlementsPage(filters),
   });
@@ -142,15 +142,6 @@ export function EntitlementsListScreen() {
           Grant override
         </button>
       </div>
-
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Failed to load entitlements"}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className={cn(saShell.card, "flex flex-col gap-3 p-4 lg:flex-row lg:items-center")}>
         <div className="relative min-w-0 flex-1">

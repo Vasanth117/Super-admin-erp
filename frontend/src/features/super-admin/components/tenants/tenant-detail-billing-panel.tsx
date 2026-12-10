@@ -74,14 +74,7 @@ export function TenantDetailBillingPanel({ tenantId }: { tenantId: string }) {
             Gateways, integrations, and payroll this college uses (fee Razorpay, payroll, platform billing).
           </p>
         </div>
-        {isError ? (
-          <div className="px-5 py-10 text-center text-sm text-[#64748b]">
-            Could not load billing.
-            <Button type="button" variant="outline" className="mt-3 h-9" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </div>
-        ) : (
+        {!isLoading ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-[#f1f5f9] text-xs text-[#64748b]">
@@ -140,7 +133,7 @@ export function TenantDetailBillingPanel({ tenantId }: { tenantId: string }) {
               </tbody>
             </table>
           </div>
-        )}
+        ) : null}
       </div>
 
       <div className={cn(saShell.card, "overflow-hidden")}>

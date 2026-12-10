@@ -43,11 +43,9 @@ export function BillingListScreen() {
   const [limit, setLimit] = useState(10);
   const [offset, setOffset] = useState(0);
   const [generateOpen, setGenerateOpen] = useState(false);
-  const [generateError, setGenerateError] = useState<string | null>(null);
   const [rowMenu, setRowMenu] = useState<{ row: BillingInvoiceRow; anchor: HTMLElement } | null>(null);
   const [pdfTarget, setPdfTarget] = useState<{ invoiceId: string; invoiceNumber: string } | null>(null);
   const [resendTarget, setResendTarget] = useState<BillingInvoiceRow | null>(null);
-  const [listActionError, setListActionError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     open: boolean;
     title: string;
@@ -67,7 +65,7 @@ export function BillingListScreen() {
     [searchDraft, tab, planCode, dateRange, limit, offset],
   );
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.billingPage(filters),
     queryFn: () => fetchBillingPage(filters),
   });
@@ -88,7 +86,6 @@ export function BillingListScreen() {
     mutationFn: (invoiceId: string) => resendInvoice(invoiceId),
     onSuccess: (_data, invoiceId) => {
       setResendTarget(null);
-      setListActionError(null);
       const email = resendDetailQuery.data?.billing_email?.trim();
       setFeedback({
         open: true,
@@ -103,18 +100,15 @@ export function BillingListScreen() {
         queryKey: superAdminQueryKeys.billingInvoiceDetail(invoiceId),
       });
     },
-    onError: (e) => setListActionError(e instanceof Error ? e.message : "Resend failed"),
   });
 
   const generateMutation = useMutation({
     mutationFn: createManualInvoice,
     onSuccess: async (result) => {
       setGenerateOpen(false);
-      setGenerateError(null);
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "billing-page"] });
       router.push(`/billing/${encodeURIComponent(result.invoice_id)}`);
     },
-    onError: (e) => setGenerateError(e instanceof Error ? e.message : "Could not create invoice"),
   });
 
   if (isLoading && !data) return <Shimmer className="h-[640px] w-full rounded-xl" />;
@@ -161,11 +155,10 @@ export function BillingListScreen() {
           pending={resendMutation.isPending}
           invoiceNumber={resendTarget.invoice_number}
           billingEmail={resendDetailQuery.data?.billing_email}
-          error={listActionError}
+          error={null}
           onClose={() => {
             if (!resendMutation.isPending) {
               setResendTarget(null);
-              setListActionError(null);
             }
           }}
           onConfirm={() => resendMutation.mutate(resendTarget.invoice_id)}
@@ -190,7 +183,6 @@ export function BillingListScreen() {
             })
           }
           onResend={() => {
-            setListActionError(null);
             setResendTarget(rowMenu.row);
           }}
           onRecordPayment={() =>
@@ -207,11 +199,10 @@ export function BillingListScreen() {
         open={generateOpen}
         pending={generateMutation.isPending}
         form={generateFormQuery.data}
-        error={generateError ?? (generateFormQuery.isError ? "Could not load form" : null)}
+        error={null}
         onClose={() => {
           if (!generateMutation.isPending) {
             setGenerateOpen(false);
-            setGenerateError(null);
           }
         }}
         onSubmit={(payload) => generateMutation.mutate(payload)}
@@ -244,15 +235,6 @@ export function BillingListScreen() {
           </button>
         </div>
       </div>
-
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Failed to load billing"}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(data?.kpis ?? []).map((kpi) => (

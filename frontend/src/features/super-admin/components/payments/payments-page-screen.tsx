@@ -18,7 +18,6 @@ import { PaymentsOfflineModal } from "@/features/super-admin/components/payments
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 function transactionPillTone(row: { status: string; status_tone: string }): string {
@@ -31,7 +30,6 @@ function transactionPillTone(row: { status: string; status_tone: string }): stri
 export function PaymentsPageScreen() {
   const queryClient = useQueryClient();
   const [offlineOpen, setOfflineOpen] = useState(false);
-  const [offlineError, setOfflineError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState({
     open: false,
     title: "",
@@ -39,7 +37,7 @@ export function PaymentsPageScreen() {
     tone: "success" as "success" | "error",
   });
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.paymentsPage(),
     queryFn: () => fetchPaymentsPage(20),
   });
@@ -54,17 +52,19 @@ export function PaymentsPageScreen() {
     mutationFn: recordOfflinePayment,
     onSuccess: async (result) => {
       setOfflineOpen(false);
-      setOfflineError(null);
       setFeedback({
         open: true,
         title: "Payment recorded",
-        message: `${result.amount_paid_display} applied. Invoice status is now ${result.invoice_status.replace(/_/g, " ")}.`,
+        message: `${result.amount_paid_display} applied. Invoice status is now ${result.invoice_status.replace(/_/g, " ")}.${
+          result.proof_attached && result.proof_file_name
+            ? ` Proof file “${result.proof_file_name}” was saved.`
+            : ""
+        }`,
         tone: "success",
       });
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "payments-page"] });
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "billing-page"] });
     },
-    onError: (e) => setOfflineError(e instanceof Error ? e.message : "Could not record payment"),
   });
 
   if (isLoading && !data) return <Shimmer className="h-[640px] w-full rounded-xl" />;
@@ -100,11 +100,9 @@ export function PaymentsPageScreen() {
         open={offlineOpen}
         pending={recordMutation.isPending}
         form={offlineFormQuery.data}
-        error={offlineError ?? (offlineFormQuery.isError ? "Could not load form" : null)}
         onClose={() => {
           if (!recordMutation.isPending) {
             setOfflineOpen(false);
-            setOfflineError(null);
           }
         }}
         onSubmit={(payload) => recordMutation.mutate(payload)}
@@ -129,25 +127,13 @@ export function PaymentsPageScreen() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setOfflineError(null);
-              setOfflineOpen(true);
-            }}
+            onClick={() => setOfflineOpen(true)}
             className="inline-flex h-10 items-center rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#1d4ed8]"
           >
             Record offline payment
           </button>
         </div>
       </div>
-
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Failed to load payments"}
-          <Button variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(data?.kpis ?? []).map((kpi) => (

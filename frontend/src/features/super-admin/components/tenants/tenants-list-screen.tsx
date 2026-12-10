@@ -149,7 +149,7 @@ export function TenantsListScreen() {
     [filters],
   );
 
-  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey,
     queryFn: () => fetchTenantsPage(filters),
   });
@@ -427,14 +427,6 @@ export function TenantsListScreen() {
         </div>
       </div>
 
-      {isError ? (
-        <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#991b1b]">
-          {error instanceof Error ? error.message : "Could not load colleges."}
-          <Button type="button" variant="outline" className="mt-3 h-8" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </p>
-      ) : null}
 
       {page && page.rows.length === 0 ? (
         <EmptyTenantsState
