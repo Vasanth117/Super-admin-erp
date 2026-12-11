@@ -16,7 +16,8 @@ def drop_cached_erp_platform_routers() -> None:
         if (
             name == "app.modules.platform.router"
             or name.startswith("app.modules.platform_crm")
-            or name.startswith("app.modules.platform_entitlements")
+            or name.startswith("app.modules.platform_commerce")
+            or name.startswith("app.modules.platform_identity")
             or name.startswith("app.modules.platform_entitlements")
             or name.startswith("app.modules.subscriptions.plans_page")
             or name.startswith("app.modules.subscriptions.service")

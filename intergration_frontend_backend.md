@@ -300,19 +300,59 @@ py -3 -m pytest tests/test_saas_invoice_pdf.py tests/test_platform_billing_invoi
 
 Covers invoice PDF (tax template + plan modules), billing list/detail, payments KPIs/charts/transactions, offline payment → paid invoice, entitlements module grants.
 
+### Platform users & access (`/users`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/users/page` | GET | `PLATFORM_USER_READ` | Tabbed page: **users** (search, role/status filters, pagination), **roles** list, **invitations** list; counts for tab badges |
+| `/platform/users/roles/{role_code}/page` | GET | `PLATFORM_USER_READ` | Role permission matrix (Figma areas × view/create/edit/delete/approve) + support-access banner |
+| `/platform/users/roles/{role_code}` | PATCH | `PLATFORM_USER_MANAGE` | Save matrix → `platform_roles.permission_codes`; effective permissions use DB override when set |
+| `/platform/users/invite/form` | GET | `PLATFORM_USER_READ` | Role + access-expiry options; invitation TTL (hours) |
+| `/platform/users/invite` | POST | `PLATFORM_USER_MANAGE` | Send invitation (`email`, `full_name`, `platform_role_code`, optional `access_expires_option`, `personal_message`) |
+
+Legacy low-level operator CRUD remains under `/platform/operators/*` (create, suspend, sessions, access reviews).
+
+Frontend: `PlatformUsersScreen`, `PlatformUsersInviteModal`, `PlatformRolePermissionsScreen`, `platform-users-page.ts`. Routes: `/users`, `/users/roles/[roleCode]`.
+
+Seed role catalog (once per environment): `py scripts/bootstrap_platform_roles.py` from `E:\ERPSYSTEM\backend` with Mongo connected.
+
+### Branding & white label (`/branding`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/branding/domains/page` | GET | `PLATFORM_CONFIG_READ` | Custom domains table (DNS/SSL badges, college link), verification panel with CNAME row |
+| `/platform/branding/domains` | POST | `PLATFORM_CONFIG_MANAGE` | Register custom domain for a college |
+| `/platform/branding/domains/{domain_id}/check-dns` | POST | `PLATFORM_CONFIG_MANAGE` | Re-check DNS; updates last-checked message |
+| `/platform/branding/tenants/{tenant_id}/page` | GET | `PLATFORM_CONFIG_READ` | Brand identity form + live login preview fields |
+| `/platform/branding/tenants/{tenant_id}/draft` | PATCH | `PLATFORM_CONFIG_MANAGE` | Save draft branding values |
+| `/platform/branding/tenants/{tenant_id}/publish` | POST | `PLATFORM_CONFIG_MANAGE` | Publish colours, login background, email footer, assets |
+| `/platform/branding/tenants/{tenant_id}/reset` | POST | `PLATFORM_CONFIG_MANAGE` | Reset draft to platform defaults |
+| `/platform/branding/tenants/{tenant_id}/assets/{logo\|favicon}` | POST (multipart) | `PLATFORM_CONFIG_MANAGE` | Upload logo or favicon |
+
+Primary domains on existing colleges are auto-synced into `tenant_domains` on first page load. CNAME target default: `tenants.collegeerp.io`.
+
+Frontend: `BrandingDomainsScreen` (`/branding`), `BrandingEditorScreen` (`/branding/[tenantId]`), `branding-page.ts`.
+
+```powershell
+py -3 -m pytest tests/test_platform_branding_page.py -q
+```
+
 ### Contracts & renewals (`/contracts`)
 
 | Endpoint | Method | Permission | Purpose |
 |----------|--------|------------|---------|
 | `/platform/commerce/contracts/page` | GET | `PLATFORM_CONTRACT_READ` | KPIs (30d renewals, auto-renew %, at-risk, gross renewal rate), renewal calendar/list, at-risk sidebar |
+| `/platform/commerce/contracts/create/form` | GET | `PLATFORM_CONTRACT_MANAGE` | Quotations eligible for contract (sent/approved/accepted, no existing contract) + tenant link options |
+| `/platform/commerce/contracts/create` | POST | `PLATFORM_CONTRACT_MANAGE` | Create draft contract from quotation (`quotation_id`, optional `tenant_id`) |
 | `/platform/commerce/contracts/{id}/page` | GET | `PLATFORM_CONTRACT_READ` | Contract terms, documents, history timeline, action flags |
 | `/platform/commerce/contracts/{id}/auto-renew` | PATCH | `PLATFORM_CONTRACT_MANAGE` | Toggle subscription `cancel_at_period_end` for linked college |
 | `/platform/commerce/contracts/{id}/start-renewal` | POST | `PLATFORM_CONTRACT_MANAGE` | Start renewal workflow (audit + renewal notice events) |
+| `/platform/commerce/contracts/{id}/pdf?inline=true` | GET | `PLATFORM_CONTRACT_READ` | Commercial agreement PDF (terms + **platform modules** from plan entitlements) |
 
-Frontend: `ContractsPageScreen`, `ContractDetailScreen`, `contracts-page.ts`. Detail route: `/contracts/[contractId]`. **New contract** → CRM (`/crm`) until quotation→contract wizard ships.
+Frontend: `ContractsPageScreen`, `ContractsNewContractModal`, `ContractDetailScreen`, `ContractPdfModal`, `contracts-page.ts`. Detail route: `/contracts/[contractId]`. **New contract** modal: `GET /platform/commerce/contracts/create/form`, `POST /platform/commerce/contracts/create` (body: `quotation_id`, optional `tenant_id`). Legacy: `POST /platform/commerce/contracts/from-quotation/{quotation_id}`.
 
 ```powershell
-py -3 -m pytest tests/test_platform_contracts_page.py -q
+py -3 -m pytest tests/test_saas_contract_pdf.py tests/test_platform_contracts_page.py tests/test_platform_contracts_integration.py -q
 ```
 
 **Project details:**

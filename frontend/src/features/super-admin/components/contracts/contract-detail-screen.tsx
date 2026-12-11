@@ -11,6 +11,7 @@ import {
   startContractRenewal,
 } from "@/features/super-admin/api/contracts-page";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
+import { ContractPdfModal } from "@/features/super-admin/components/contracts/contract-pdf-modal";
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
@@ -33,6 +34,7 @@ export function ContractDetailScreen({ contractId }: { contractId: string }) {
     message: "",
     tone: "success" as "success" | "error",
   });
+  const [pdfOpen, setPdfOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: superAdminQueryKeys.contractDetailPage(contractId),
@@ -70,6 +72,12 @@ export function ContractDetailScreen({ contractId }: { contractId: string }) {
         tone={feedback.tone}
         onClose={() => setFeedback((f) => ({ ...f, open: false }))}
       />
+      <ContractPdfModal
+        open={pdfOpen}
+        contractId={contractId}
+        contractNumber={data.contract_number}
+        onClose={() => setPdfOpen(false)}
+      />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-2">
@@ -92,14 +100,7 @@ export function ContractDetailScreen({ contractId }: { contractId: string }) {
             type="button"
             disabled={!data.can_download_pdf}
             className="inline-flex h-10 items-center rounded-lg border border-[#e2e8f0] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#f8fafc] disabled:opacity-50"
-            onClick={() =>
-              setFeedback({
-                open: true,
-                title: "Download",
-                message: "Contract PDF packaging is not uploaded yet. Use Documents below when files are available.",
-                tone: "success",
-              })
-            }
+            onClick={() => setPdfOpen(true)}
           >
             Download PDF
           </button>
@@ -144,20 +145,14 @@ export function ContractDetailScreen({ contractId }: { contractId: string }) {
           <ul className="mt-2 space-y-2">
             {data.documents.map((doc) => (
               <li key={doc.document_id}>
-                {doc.download_url ? (
-                  <a
-                    href={doc.download_url}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#2563eb] hover:underline"
-                  >
-                    <FileText className="size-4" aria-hidden />
-                    {doc.file_name}
-                  </a>
-                ) : (
-                  <span className="inline-flex items-center gap-2 text-sm text-[#334155]">
-                    <FileText className="size-4 text-[#64748b]" aria-hidden />
-                    {doc.file_name}
-                  </span>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setPdfOpen(true)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#2563eb] hover:underline"
+                >
+                  <FileText className="size-4" aria-hidden />
+                  {doc.file_name}
+                </button>
               </li>
             ))}
             {!data.documents.length ? (

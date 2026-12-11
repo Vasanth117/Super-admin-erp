@@ -9,7 +9,7 @@ import { CollegeCell, DotPill } from "@/features/super-admin/components/dashboar
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
 import { CrmColumnModal } from "@/features/super-admin/components/crm/crm-column-modal";
 import { CrmLeadBoardCardView } from "@/features/super-admin/components/crm/crm-lead-board-card";
-import { CrmNewLeadDrawer } from "@/features/super-admin/components/crm/crm-new-lead-drawer";
+import { CrmNewLeadModal } from "@/features/super-admin/components/crm/crm-new-lead-modal";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import type { CrmBoardColumn, CrmPageFiltersQuery } from "@/features/super-admin/types/crm-page";
@@ -33,8 +33,7 @@ export function CrmListScreen() {
   const [source, setSource] = useState("");
   const [region, setRegion] = useState("");
   const [offset, setOffset] = useState(0);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
+  const [newLeadOpen, setNewLeadOpen] = useState(false);
   const [columnModal, setColumnModal] = useState<CrmBoardColumn | null>(null);
 
   const filters: CrmPageFiltersQuery = useMemo(
@@ -57,11 +56,9 @@ export function CrmListScreen() {
   const createMutation = useMutation({
     mutationFn: createCrmLead,
     onSuccess: async () => {
-      setDrawerOpen(false);
-      setCreateError(null);
+      setNewLeadOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["super-admin", "crm-page"] });
     },
-    onError: (e) => setCreateError(e instanceof Error ? e.message : "Could not create lead"),
   });
 
   if (isLoading && !data) {
@@ -73,16 +70,12 @@ export function CrmListScreen() {
 
   return (
     <div className="min-w-0 space-y-5">
-      <CrmNewLeadDrawer
-        open={drawerOpen}
+      <CrmNewLeadModal
+        open={newLeadOpen}
         pending={createMutation.isPending}
         filters={page?.filters}
-        error={createError}
         onClose={() => {
-          if (!createMutation.isPending) {
-            setDrawerOpen(false);
-            setCreateError(null);
-          }
+          if (!createMutation.isPending) setNewLeadOpen(false);
         }}
         onSubmit={(payload) => createMutation.mutate(payload)}
       />
@@ -108,7 +101,7 @@ export function CrmListScreen() {
           </button>
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={() => setNewLeadOpen(true)}
             className="h-10 rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
           >
             New lead
