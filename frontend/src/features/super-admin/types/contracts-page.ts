@@ -108,3 +108,35 @@ export type ContractStartRenewalResult = {
   message: string;
   renewal_invoice_id: string | null;
 };
+
+export type ContractsTenantOption = {
+  value: string;
+  label: string;
+};
+
+export type ContractsCreateQuotationOption = {
+  quotation_id: string;
+  quotation_number: string;
+  lead_id: string;
+  institution_name: string;
+  plan_label: string;
+  contract_months: number;
+  value_display: string;
+  status_label: string;
+  suggested_tenant_id: string | null;
+};
+
+export type ContractsCreateForm = {
+  quotations: ContractsCreateQuotationOption[];
+  tenant_options: ContractsTenantOption[];
+};
+
+export type ContractsCreatePayload = {
+  quotation_id: string;
+  tenant_id: string | null;
+};
+
+export type ContractsCreateResult = {
+  contract_id: string;
+  contract_number: string;
+};

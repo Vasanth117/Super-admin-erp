@@ -53,6 +53,8 @@ const STATUS_PILL: Record<string, { bg: string; text: string; dot: string }> = {
   scheduled: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#2563eb]" },
   published: { bg: "bg-[#ecfdf5]", text: "text-[#16a34a]", dot: "bg-[#22c55e]" },
   draft: { bg: "bg-[#f1f5f9]", text: "text-[#64748b]", dot: "bg-[#94a3b8]" },
+  invited: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#2563eb]" },
+  deactivated: { bg: "bg-[#f1f5f9]", text: "text-[#64748b]", dot: "bg-[#94a3b8]" },
   provisioning: { bg: "bg-[#eff6ff]", text: "text-[#2563eb]", dot: "bg-[#3b82f6]" },
   suspended: { bg: "bg-[#fef2f2]", text: "text-[#dc2626]", dot: "bg-[#ef4444]" },
   archived: { bg: "bg-[#f1f5f9]", text: "text-[#475569]", dot: "bg-[#64748b]" },

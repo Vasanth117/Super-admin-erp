@@ -1,3 +1,23 @@
+export function platformUsersPageKey(filters: Record<string, string | number | undefined>) {
+  return ["super-admin", "platform-users-page", filters] as const;
+}
+
+export function platformRoleDetailKey(roleCode: string) {
+  return ["super-admin", "platform-role-detail", roleCode] as const;
+}
+
+export function platformUserInviteFormKey() {
+  return ["super-admin", "platform-user-invite-form"] as const;
+}
+
+export function platformBrandingDomainsKey(selectedDomainId?: string) {
+  return ["super-admin", "branding-domains", selectedDomainId ?? ""] as const;
+}
+
+export function platformBrandingTenantKey(tenantId: string) {
+  return ["super-admin", "branding-tenant", tenantId] as const;
+}
+
 export const superAdminQueryKeys = {
   all: ["super-admin"] as const,
   dashboard: (filters: Record<string, string | undefined>) =>
@@ -32,6 +52,10 @@ export const superAdminQueryKeys = {
   paymentsOfflineForm: () => ["super-admin", "payments-offline-form"] as const,
   contractsPage: (year: number, month: number, view: string) =>
     ["super-admin", "contracts-page", year, month, view] as const,
+  contractsCreateForm: () => ["super-admin", "contracts-create-form"] as const,
+  platformUsersPage: platformUsersPageKey,
+  platformRoleDetail: platformRoleDetailKey,
+  platformUserInviteForm: platformUserInviteFormKey,
   contractDetailPage: (contractId: string) => ["super-admin", "contract-detail-page", contractId] as const,
   plansAnalyticsPage: () => ["super-admin", "plans-analytics-page"] as const,
   planEditPage: (code: string) => ["super-admin", "plan-edit-page", code] as const,
