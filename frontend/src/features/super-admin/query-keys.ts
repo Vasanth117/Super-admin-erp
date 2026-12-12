@@ -46,6 +46,26 @@ export function incidentDetailPageKey(incidentId: string) {
   return ["super-admin", "incident-detail-page", incidentId] as const;
 }
 
+export function securityPageKey() {
+  return ["super-admin", "security-page"] as const;
+}
+
+export function helpdeskPageKey(filters: Record<string, string | undefined>) {
+  return ["super-admin", "helpdesk-page", filters] as const;
+}
+
+export function helpdeskTicketDetailKey(ticketId: string) {
+  return ["super-admin", "helpdesk-ticket-detail", ticketId] as const;
+}
+
+export function backupPageKey() {
+  return ["super-admin", "backup-page"] as const;
+}
+
+export function backupPolicyKey() {
+  return ["super-admin", "backup-policy"] as const;
+}
+
 export const superAdminQueryKeys = {
   all: ["super-admin"] as const,
   dashboard: (filters: Record<string, string | undefined>) =>

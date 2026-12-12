@@ -9,6 +9,7 @@ import { IntegrationCardIcon } from "@/features/super-admin/components/integrati
 import { IntegrationConfigureModal } from "@/features/super-admin/components/integrations/integration-configure-modal";
 import { IntegrationStatusBadge } from "@/features/super-admin/components/integrations/integration-status-badge";
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { integrationsPageKey } from "@/features/super-admin/query-keys";
 import type { IntegrationCardRow } from "@/features/super-admin/types/platform-integrations-page";
 import { cn } from "@/lib/utils";
@@ -54,15 +55,13 @@ export function IntegrationsPageScreen() {
 
   return (
     <div className="min-w-0 w-full max-w-none space-y-6">
-      <div>
-        <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#0f172a]">
-          {data?.page_title ?? "Integrations"}
-        </h1>
-        <p className="mt-1.5 max-w-[706px] text-sm text-[#64748b]">
-          {data?.page_subtitle ??
-            "Platform-level connections shared by tenants. Credentials are stored encrypted and never shown in full."}
-        </p>
-      </div>
+      <PlatformPageHeader
+        title={data?.page_title ?? "Integrations"}
+        subtitle={
+          data?.page_subtitle ??
+          "Platform-level connections shared by tenants. Credentials are stored encrypted and never shown in full."
+        }
+      />
 
       <div className="flex w-full flex-wrap gap-1 border-b border-[#e2e8f0]">
         {(data?.tabs ?? []).map((item) => {

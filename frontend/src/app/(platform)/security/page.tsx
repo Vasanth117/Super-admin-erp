@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { SecurityPageScreen } from "@/features/super-admin/components/security/security-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="security" />;
+  return <SecurityPageScreen />;
 }

@@ -14,6 +14,7 @@ import {
 } from "@/features/super-admin/components/incidents/incidents-shared";
 import { ScheduleMaintenanceDrawer } from "@/features/super-admin/components/incidents/schedule-maintenance-drawer";
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { incidentsPageKey } from "@/features/super-admin/query-keys";
 import type { IncidentsListRow, MaintenanceListRow } from "@/features/super-admin/types/platform-incidents-page";
 import { Button } from "@/components/ui/button";
@@ -59,41 +60,42 @@ export function IncidentsPageScreen() {
 
   return (
     <div className="min-w-0 w-full max-w-none space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#0f172a]">
-              {data?.page_title ?? "Incidents & maintenance"}
-            </h1>
-            {openCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-medium text-[#2563eb]">
-                <span className="size-2 rounded-full bg-[#3b82f6]" />
-                {openCount} open
-              </span>
-            ) : null}
-          </div>
-          <p className="mt-1.5 max-w-[706px] text-sm text-[#64748b]">{data?.page_subtitle}</p>
-        </div>
-        {data?.can_manage ? (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 min-w-0 border-[#e2e8f0] bg-white px-4 text-sm font-medium text-[#0f172a] shadow-none hover:bg-[#f8fafc]"
-              onClick={() => setScheduleOpen(true)}
-            >
-              Schedule maintenance
-            </Button>
-            <Button
-              type="button"
-              className="h-10 min-w-0 border-transparent bg-[#2563eb] px-4 text-sm font-medium text-white shadow-none hover:bg-[#1d4ed8]"
-              onClick={() => setDeclareOpen(true)}
-            >
-              Declare incident
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      <PlatformPageHeader
+        title={data?.page_title ?? "Incidents & maintenance"}
+        subtitle={
+          data?.page_subtitle ??
+          "Declare incidents, schedule maintenance, and publish status for colleges."
+        }
+        badge={
+          openCount > 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-xs font-medium text-[#2563eb]">
+              <span className="size-2 rounded-full bg-[#3b82f6]" />
+              {openCount} open
+            </span>
+          ) : null
+        }
+        actions={
+          data?.can_manage ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 min-w-0 border-[#e2e8f0] bg-white px-4 text-sm font-medium text-[#0f172a] shadow-none hover:bg-[#f8fafc]"
+                onClick={() => setScheduleOpen(true)}
+              >
+                Schedule maintenance
+              </Button>
+              <Button
+                type="button"
+                className="h-10 min-w-0 border-transparent bg-[#2563eb] px-4 text-sm font-medium text-white shadow-none hover:bg-[#1d4ed8]"
+                onClick={() => setDeclareOpen(true)}
+              >
+                Declare incident
+              </Button>
+            </>
+          ) : null
+        }
+      />
 
       <div className="flex w-full flex-wrap gap-1 border-b border-[#e2e8f0]">
         {(data?.tabs ?? []).map((item) => {

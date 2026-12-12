@@ -20,6 +20,7 @@ import {
 } from "@/features/super-admin/components/api-developer/api-developer-modals";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { apiDeveloperPageKey, apiKeyCreateFormKey } from "@/features/super-admin/query-keys";
 import type {
   ApiDeveloperPage,
@@ -183,34 +184,32 @@ export function ApiDeveloperPageScreen() {
         onSubmit={(payload) => webhookMutation.mutate(payload)}
       />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#0f172a]">
-            {data?.page_title ?? "API & developer"}
-          </h1>
-          <p className="mt-1.5 max-w-[706px] text-sm text-[#64748b]">{data?.page_subtitle ?? ""}</p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <a
-            href={data?.docs_url ?? "http://127.0.0.1:8002/docs"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#f8fafc]"
-          >
-            API docs
-            <ExternalLink className="ml-1.5 size-3.5" />
-          </a>
-          {data?.can_manage ? (
-            <Button
-              type="button"
-              className="h-10 border-transparent bg-[#2563eb] px-4 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
-              onClick={() => setCreateOpen(true)}
+      <PlatformPageHeader
+        title={data?.page_title ?? "API & developer"}
+        subtitle={data?.page_subtitle}
+        actions={
+          <>
+            <a
+              href={data?.docs_url ?? "http://127.0.0.1:8002/docs"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-[#e2e8f0] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#f8fafc]"
             >
-              Create API key
-            </Button>
-          ) : null}
-        </div>
-      </div>
+              API docs
+              <ExternalLink className="ml-1.5 size-3.5" />
+            </a>
+            {data?.can_manage ? (
+              <Button
+                type="button"
+                className="h-10 border-transparent bg-[#2563eb] px-4 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
+                onClick={() => setCreateOpen(true)}
+              >
+                Create API key
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       <div className="flex w-full flex-wrap gap-1 border-b border-[#e2e8f0]">
         {(data?.tabs ?? []).map((item) => {

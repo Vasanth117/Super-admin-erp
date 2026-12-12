@@ -16,6 +16,11 @@ import {
   Clock3,
   Archive,
   Activity,
+  Inbox,
+  LineChart,
+  Database,
+  HardDrive,
+  ShieldCheck,
 } from "lucide-react";
 
 const KPI_ICONS: Record<string, LucideIcon> = {
@@ -50,6 +55,19 @@ const KPI_ICONS: Record<string, LucideIcon> = {
   overdue_30: XCircle,
   nrr: BadgeIndianRupee,
   failed_payments: XCircle,
+  open: Inbox,
+  inbox: Inbox,
+  sla_breaches: Activity,
+  first_response: Clock3,
+  clock: Clock3,
+  csat: LineChart,
+  database: Database,
+  storage: HardDrive,
+  shield_check: ShieldCheck,
+  last_full_backup: Database,
+  rpo: Clock3,
+  backups_stored: HardDrive,
+  last_restore_test: ShieldCheck,
 };
 
 export function kpiIconForKey(key: string): LucideIcon {

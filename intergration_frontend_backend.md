@@ -439,6 +439,77 @@ $env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
 py -3 -m pytest tests/test_platform_api_developer_page.py -q
 ```
 
+### Security & governance (`/security`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/security/page` | GET | `PLATFORM_SECURITY_READ` | Posture score, MFA / login KPIs, security alerts, active admin sessions |
+| `/platform/security/sessions/{id}/revoke` | POST | `AUTH_SESSION_MANAGE` | Revoke one platform operator session |
+| `/platform/security/sessions/revoke-others` | POST | `AUTH_SESSION_MANAGE` | Sign out all other platform sessions (keeps current) |
+| `/platform/security/alerts/{id}/review` | POST | `PLATFORM_SECURITY_MANAGE` | Mark alert investigating |
+| `/platform/security/alerts/{id}/block-ip` | POST | `PLATFORM_SECURITY_MANAGE` | Block IP from alert metadata |
+
+Also available: `/platform/security/events` (list/detail/patch), `/platform/audit`.
+
+Frontend: `SecurityPageScreen`, `security-page.ts`. Route: `/security`.
+
+**Collections:** `security_events`, `platform_sessions`, `platform_operator_profiles`, `integration_configurations`, `refresh_tokens`.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_security_page.py -q
+```
+
+### Support & helpdesk (`/helpdesk`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/helpdesk/page` | GET | `PLATFORM_HELPDESK_READ` | KPIs, tabs, filters, ticket table. Query: `tab` (`my_queue` \| `unassigned` \| `all_open` \| `waiting_college` \| `resolved`), `q`, `priority`, `college_id`, `category` |
+| `/platform/helpdesk/{ticket_id}/page` | GET | `PLATFORM_HELPDESK_READ` | Ticket thread, sidebar metadata, related tickets |
+| `/platform/helpdesk/page/tickets` | POST | `PLATFORM_HELPDESK_MANAGE` | Create ticket (`tenant_id`, `subject`, `description`, optional `category`, `priority`, `requester_email`) → detail payload |
+| `/platform/helpdesk/{ticket_id}/reply` | POST | `PLATFORM_HELPDESK_MANAGE` | Reply / internal note (`body`, `is_internal`) |
+| `/platform/helpdesk/{ticket_id}/resolve` | POST | `PLATFORM_HELPDESK_MANAGE` | Mark ticket resolved |
+| `/platform/helpdesk/{ticket_id}/support-access` | POST | `SUPPORT_ACCESS_REQUEST` | Request read-only support access for ticket's college (updates sidebar badge) |
+| `/platform/helpdesk/tickets` | GET/POST | `PLATFORM_HELPDESK_*` | Legacy list/create API (module router) |
+
+**Ticket fields (Mongo):** `ticket_number` (`SUP-####`), `sla_resolve_at`, `sla_breached`, `first_response_at`, `csat_rating`.
+
+Frontend: `HelpdeskPageScreen`, `HelpdeskTicketDetailScreen`, `HelpdeskNewTicketModal`, `helpdesk-page.ts`. Routes: `/helpdesk`, `/helpdesk/[ticketId]`.
+
+**Collections:** `platform_support_tickets`, `platform_ticket_messages`.
+
+**Module tests (service layer):** list tabs/filters/KPIs, create → reply (public + internal) → resolve, detail messages (`customer` / `staff` / `internal`), support-access request, permission denial.
+
+```powershell
+cd backend
+py -3 -m pytest tests/test_platform_helpdesk_page.py -q
+cd ../frontend
+npm run typecheck
+```
+
+### Backup & recovery (`/backup`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/backup/page` | GET | `PLATFORM_OPS_READ` | KPIs (last full backup, RPO, stored count/size, last restore test) + job table |
+| `/platform/backup/policy` | GET | `PLATFORM_OPS_READ` | RPO minutes, schedule label, last restore test |
+| `/platform/backup/policy` | PATCH | `PLATFORM_OPS_MANAGE` | Update RPO + full backup schedule |
+| `/platform/backup/run` | POST | `PLATFORM_OPS_MANAGE` | Run platform backup job (all tenants) → refreshed page |
+| `/platform/backup/{backup_id}/restore-form` | GET | `PLATFORM_OPS_READ` | Restore modal: tenant, confirm code, approvers |
+| `/platform/backup/{backup_id}/restore` | POST | `PLATFORM_OPS_MANAGE` | Queue tenant restore (`scope`, `approver_id`, `confirm_code` = college `code`) |
+
+Frontend: `BackupPageScreen`, `BackupPolicyModal`, `BackupRestoreModal`, `backup-page.ts`. Route: `/backup`.
+
+**Collections:** `platform_backup_policies`, `platform_backup_jobs`, `platform_backup_restores`.
+
+```powershell
+cd backend
+py -3 -m pytest tests/test_platform_backup_page.py -q
+cd ../frontend
+npm run typecheck
+```
+
 ### Contracts & renewals (`/contracts`)
 
 | Endpoint | Method | Permission | Purpose |
