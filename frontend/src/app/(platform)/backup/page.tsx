@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { BackupPageScreen } from "@/features/super-admin/components/backup/backup-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="backup" />;
+  return <BackupPageScreen />;
 }

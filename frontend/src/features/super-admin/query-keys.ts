@@ -18,6 +18,106 @@ export function platformBrandingTenantKey(tenantId: string) {
   return ["super-admin", "branding-tenant", tenantId] as const;
 }
 
+export function integrationsPageKey(tab: string) {
+  return ["super-admin", "integrations-page", tab] as const;
+}
+
+export function integrationEditorKey(providerCode: string) {
+  return ["super-admin", "integration-editor", providerCode] as const;
+}
+
+export function apiDeveloperPageKey(tab: string) {
+  return ["super-admin", "api-developer-page", tab] as const;
+}
+
+export function apiKeyCreateFormKey() {
+  return ["super-admin", "api-key-create-form"] as const;
+}
+
+export function monitoringPageKey(filters: Record<string, string>) {
+  return ["super-admin", "monitoring-page", filters] as const;
+}
+
+export function incidentsPageKey(tab: string) {
+  return ["super-admin", "incidents-page", tab] as const;
+}
+
+export function incidentDetailPageKey(incidentId: string) {
+  return ["super-admin", "incident-detail-page", incidentId] as const;
+}
+
+export function securityPageKey() {
+  return ["super-admin", "security-page"] as const;
+}
+
+export function helpdeskPageKey(filters: Record<string, string | undefined>) {
+  return ["super-admin", "helpdesk-page", filters] as const;
+}
+
+export function helpdeskTicketDetailKey(ticketId: string) {
+  return ["super-admin", "helpdesk-ticket-detail", ticketId] as const;
+}
+
+export function backupPageKey() {
+  return ["super-admin", "backup-page"] as const;
+}
+
+export function backupPolicyKey() {
+  return ["super-admin", "backup-policy"] as const;
+}
+
+export function supportAccessPageKey(tab: string) {
+  return ["super-admin", "support-access-page", tab] as const;
+}
+
+export function supportAccessRequestFormKey() {
+  return ["super-admin", "support-access-request-form"] as const;
+}
+
+export function supportAccessSessionKey(sessionId: string) {
+  return ["super-admin", "support-access-session", sessionId] as const;
+}
+
+export function auditPageKey(filters: Record<string, string | number | null | undefined>) {
+  return ["super-admin", "audit-page", filters] as const;
+}
+
+export function auditEventDetailKey(eventId: string | null | undefined) {
+  return ["super-admin", "audit-event", eventId ?? "none"] as const;
+}
+
+export function compliancePageKey() {
+  return ["super-admin", "compliance-page"] as const;
+}
+
+export function demoPageKey() {
+  return ["super-admin", "demo-page"] as const;
+}
+
+export function demoCreateFormKey() {
+  return ["super-admin", "demo-create-form"] as const;
+}
+
+export function globalSettingsPageKey(section: string) {
+  return ["super-admin", "global-settings-page", section] as const;
+}
+
+export function globalSettingsProfilePageKey() {
+  return ["super-admin", "global-settings-profile-page"] as const;
+}
+
+export function notificationsPageKey(tab: string) {
+  return ["super-admin", "notifications-page", tab] as const;
+}
+
+export function notificationNewFormKey() {
+  return ["super-admin", "notifications-new-form"] as const;
+}
+
+export function analyticsBiPageKey(fiscalYear?: string) {
+  return ["super-admin", "analytics-bi-page", fiscalYear ?? ""] as const;
+}
+
 export const superAdminQueryKeys = {
   all: ["super-admin"] as const,
   dashboard: (filters: Record<string, string | undefined>) =>

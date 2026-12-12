@@ -9,7 +9,6 @@ export type SuperAdminModuleId =
   | "contracts"
   | "users"
   | "branding"
-  | "configuration"
   | "integrations"
   | "api-developer"
   | "monitoring"
@@ -110,12 +109,6 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     figmaPage: "14 – Branding & White Label",
     apiHints: ["/platform/configuration/branding", "/platform/domains"],
   },
-  configuration: {
-    title: "Platform configuration",
-    description: "Global providers and platform settings.",
-    figmaPage: "15 – Platform Configuration",
-    apiHints: ["/platform/configuration/*"],
-  },
   integrations: {
     title: "Integrations",
     description: "Provider health and connection status.",
@@ -126,67 +119,102 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     title: "API & developer",
     description: "API clients, keys, webhooks, and usage.",
     figmaPage: "17 – API & Developer Management",
-    apiHints: ["/platform/developer/*"],
+    apiHints: ["/platform/api-developer"],
   },
   monitoring: {
     title: "Monitoring",
     description: "Service health, workers, and tenant health summary.",
     figmaPage: "18 – Platform Monitoring & Infrastructure",
-    apiHints: ["/platform/dashboard/service-health", "/platform/ops/*"],
+    apiHints: ["/platform/monitoring/page", "/platform/operations/health"],
   },
   incidents: {
     title: "Incidents & maintenance",
     description: "Incident timeline and planned maintenance.",
     figmaPage: "19 – Incidents & Maintenance",
-    apiHints: ["/platform/ops/incidents"],
+    apiHints: ["/platform/incidents/page", "/platform/operations/incidents"],
   },
   helpdesk: {
     title: "Support & helpdesk",
     description: "Platform support tickets and SLAs.",
     figmaPage: "25 – Support & Helpdesk",
-    apiHints: ["/platform/helpdesk/tickets"],
+    apiHints: [
+      "/platform/helpdesk/page",
+      "/platform/helpdesk/{ticketId}/page",
+      "/platform/helpdesk/page/tickets",
+      "/platform/helpdesk/{ticketId}/reply",
+      "/platform/helpdesk/{ticketId}/resolve",
+      "/platform/helpdesk/{ticketId}/support-access",
+    ],
   },
   backup: {
     title: "Backup & recovery",
     description: "Backup jobs, restore requests, and retention.",
     figmaPage: "23 – Backup & Disaster Recovery",
-    apiHints: ["/platform/data-governance/*"],
+    apiHints: [
+      "/platform/backup/page",
+      "/platform/backup/policy",
+      "/platform/backup/run",
+      "/platform/backup/{backupId}/restore-form",
+      "/platform/backup/{backupId}/restore",
+    ],
   },
   security: {
     title: "Security & governance",
     description: "Security events and privileged actions.",
     figmaPage: "20 – Security & Access Governance",
-    apiHints: ["/platform/security/*"],
+    apiHints: ["/platform/security/page", "/platform/security/events"],
   },
   "support-access": {
     title: "Controlled support access",
     description: "Time-bound tenant access requests and approvals.",
     figmaPage: "21 – Controlled Tenant Support Access",
-    apiHints: ["/platform/support-access/*"],
+    apiHints: [
+      "/platform/support-access/page",
+      "/platform/support-access/request-form",
+      "/platform/support-access/page/requests",
+      "/platform/support-access/page/requests/{id}/decision",
+      "/platform/support-access/page/requests/{id}/start",
+      "/platform/support-access/sessions/{id}/page",
+      "/platform/support-access/sessions/{id}/end",
+    ],
   },
   audit: {
     title: "Audit logs",
     description: "Platform audit trail and exports.",
     figmaPage: "22 – Audit & Activity Management",
-    apiHints: ["/audit/events"],
+    apiHints: ["/platform/audit/page", "/platform/audit/page/events/{event_id}"],
   },
   compliance: {
     title: "Policies & compliance",
     description: "Compliance policies and attestations.",
     figmaPage: "27 – Policies & Compliance",
-    apiHints: ["/platform/compliance/*"],
+    apiHints: [
+      "/platform/compliance/page",
+      "/platform/compliance/policies",
+      "/platform/compliance/pending/{id}/remind",
+      "/platform/compliance/policies/{id}/acceptances",
+    ],
   },
   notifications: {
     title: "Notifications & announcements",
     description: "Templates, delivery, and tenant announcements.",
     figmaPage: "24 – Platform Notifications & Announcements",
-    apiHints: ["Backend notification automation — see IMPLEMENTATION_PLAN.md"],
+    apiHints: [
+      "/platform/notifications/page",
+      "/platform/notifications/create/form",
+      "/platform/notifications/announcements/new/form",
+      "/platform/notifications/announcements/preview",
+      "/platform/notifications/announcements/save",
+      "/platform/notifications/announcements",
+      "/platform/notifications/announcements/{id}/publish",
+      "/platform/notifications/templates/{id}",
+    ],
   },
   analytics: {
     title: "Business intelligence",
     description: "Revenue, growth, churn, and adoption analytics.",
     figmaPage: "26 – Platform Analytics & Business Intelligence",
-    apiHints: ["/platform/analytics/*"],
+    apiHints: ["/platform/analytics/page", "/platform/analytics/tenants", "/platform/analytics/revenue"],
   },
   demo: {
     title: "Demo mode management",
@@ -198,6 +226,6 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     title: "Global settings",
     description: "Billing defaults, trials, security, and retention.",
     figmaPage: "29 – Global Settings & System States",
-    apiHints: ["/platform/configuration/settings"],
+    apiHints: ["/platform/settings/page", "/platform/settings/profile/page"],
   },
 };

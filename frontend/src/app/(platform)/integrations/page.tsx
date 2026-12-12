@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { IntegrationsPageScreen } from "@/features/super-admin/components/integrations/integrations-page-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="integrations" />;
+export default function IntegrationsPage() {
+  return <IntegrationsPageScreen />;
 }

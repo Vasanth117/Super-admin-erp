@@ -17,7 +17,7 @@ import {
   suspendPlatformUser,
 } from "@/features/super-admin/api/platform-users-page";
 import { avatarColorForKey, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PlatformUsersPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformUsersDeactivateModal } from "@/features/super-admin/components/users/platform-users-deactivate-modal";
 import { PlatformUsersInviteModal } from "@/features/super-admin/components/users/platform-users-invite-modal";
 import { PlatformUsersRowMenu } from "@/features/super-admin/components/users/platform-users-row-menu";
@@ -153,7 +153,7 @@ export function PlatformUsersScreen() {
   }
 
   if (isLoading && !data) {
-    return <Shimmer className="h-[640px] w-full rounded-xl" />;
+    return <PlatformUsersPageSkeleton />;
   }
 
   const total = data?.total ?? 0;

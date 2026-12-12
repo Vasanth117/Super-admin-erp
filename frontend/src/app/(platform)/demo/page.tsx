@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { DemoPageScreen } from "@/features/super-admin/components/demo/demo-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="demo" />;
+  return <DemoPageScreen />;
 }

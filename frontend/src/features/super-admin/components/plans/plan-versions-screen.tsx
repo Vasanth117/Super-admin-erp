@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { fetchPlanVersionsPage } from "@/features/super-admin/api/plans-page";
 import { avatarColorForKey, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CompactPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,9 @@ export function PlanVersionsScreen({ planCode, embedded }: Props) {
     queryFn: () => fetchPlanVersionsPage(planCode),
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[400px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <CompactPageSkeleton ariaLabel="Loading plan versions" withHeader blocks={2} />;
+  }
 
   const rows = data?.rows ?? [];
 

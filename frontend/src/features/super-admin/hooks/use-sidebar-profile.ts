@@ -1,6 +1,7 @@
 "use client";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
+import { usePlatformProfilePhotoUrl } from "@/features/super-admin/hooks/use-platform-profile-photo-url";
 
 export function formatPlatformRoleLabel(role: string | undefined): string {
   if (!role) return "Platform Admin";
@@ -34,6 +35,10 @@ function isHttpUrl(ref: string): boolean {
 export function useSidebarProfile() {
   const query = useCurrentUser();
   const user = query.data;
+  const photoRef = user?.profile_photo_ref ?? null;
+  const storedPhotoUrl = usePlatformProfilePhotoUrl(
+    photoRef && !isHttpUrl(photoRef) ? photoRef : null,
+  );
 
   const displayName = user?.full_name?.trim() || user?.email || "Platform account";
   const subtitle = query.isLoading
@@ -44,9 +49,7 @@ export function useSidebarProfile() {
   const email = user?.email ?? "";
   const initials = profileInitials(user?.full_name, user?.email);
   const avatarUrl =
-    user?.profile_photo_ref && isHttpUrl(user.profile_photo_ref)
-      ? user.profile_photo_ref
-      : null;
+    photoRef && isHttpUrl(photoRef) ? photoRef : storedPhotoUrl;
 
   return {
     user,

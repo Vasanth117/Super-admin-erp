@@ -14,7 +14,7 @@ import { ContractsAtRiskPanel } from "@/features/super-admin/components/contract
 import { ContractsListView } from "@/features/super-admin/components/contracts/contracts-list-view";
 import { ContractsNewContractModal } from "@/features/super-admin/components/contracts/contracts-new-contract-modal";
 import { ContractsRenewalCalendar } from "@/features/super-admin/components/contracts/contracts-renewal-calendar";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { ContractsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -57,7 +57,7 @@ export function ContractsPageScreen() {
     setMonth(d.getMonth() + 1);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full rounded-xl" />;
+  if (isLoading && !data) return <ContractsPageSkeleton />;
 
   const calendar = data?.calendar;
   const monthLabel = calendar?.month_label ?? "";

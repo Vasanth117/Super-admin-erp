@@ -12,6 +12,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.platform.router import router as platform_router
 from app.modules.tenants.router import router as tenants_router
+from superadmin_api.branding_asset_routes import router as branding_asset_router
 
 api_router = APIRouter()
 
@@ -35,4 +36,5 @@ def superadmin_api_index() -> dict:
 api_router.include_router(auth_router, prefix="/auth", tags=["auth"])
 api_router.include_router(tenants_router, prefix="/tenants", tags=["tenants"])
 api_router.include_router(platform_router, prefix="/platform", tags=["platform"])
+api_router.include_router(branding_asset_router, prefix="/platform", tags=["platform-branding-assets"])
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])

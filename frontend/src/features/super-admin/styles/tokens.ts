@@ -34,4 +34,6 @@ export const saShell = {
     "flex h-[72px] shrink-0 items-center border-b border-[#e8ecf2] bg-white px-8",
   main: "flex-1 overflow-auto bg-[#f8fafc] px-8 py-7",
   card: "rounded-lg border border-[#e8ecf2] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+  /** Border-only token for modals and stacked cards (pair with `rounded-xl border bg-white`). */
+  cardBorder: "border-[#e8ecf2]",
 } as const;

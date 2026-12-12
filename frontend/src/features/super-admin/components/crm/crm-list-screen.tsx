@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 
 import { createCrmLead, fetchCrmPage } from "@/features/super-admin/api/crm-page";
 import { CollegeCell, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CrmPipelinePageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { CrmColumnModal } from "@/features/super-admin/components/crm/crm-column-modal";
 import { CrmLeadBoardCardView } from "@/features/super-admin/components/crm/crm-lead-board-card";
 import { CrmNewLeadModal } from "@/features/super-admin/components/crm/crm-new-lead-modal";
@@ -62,7 +62,7 @@ export function CrmListScreen() {
   });
 
   if (isLoading && !data) {
-    return <Shimmer className="h-[480px] w-full rounded-xl" />;
+    return <CrmPipelinePageSkeleton />;
   }
 
   const page = data;

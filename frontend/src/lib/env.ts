@@ -48,12 +48,18 @@ function joinApiBase(apiUrl: string, apiPrefix: string): string {
   return `${base}${prefix}`;
 }
 
+function backendIsLocalDev(): boolean {
+  const api = publicEnv.apiUrl.toLowerCase();
+  return api.includes("localhost") || api.includes("127.0.0.1");
+}
+
 /** Client bundles inline env at build time. */
 export function apiBaseUrl(): string {
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
-    if (host !== "localhost" && host !== "127.0.0.1") {
-      // Deployed: same-origin /api/v1 → Vercel rewrite to Render (see next.config.ts).
+    const onDeployedHost = host !== "localhost" && host !== "127.0.0.1";
+    if (onDeployedHost || backendIsLocalDev()) {
+      // Same-origin /api/v1 → Next rewrite → FastAPI (local or Render).
       return joinApiBase("", publicEnv.apiPrefix);
     }
   }

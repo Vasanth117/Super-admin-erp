@@ -141,7 +141,7 @@ export function TenantsRowActionsMenu({
         <MenuLink href={`${base}?tab=subscription`} icon={Layers} label="Change plan" onNavigate={onClose} />
         <MenuLink href={`${base}?tab=modules`} icon={Puzzle} label="Manage modules" onNavigate={onClose} />
         <MenuLink
-          href={`/support-access?tenant_id=${encodeURIComponent(tenantId)}`}
+          href={`/support-access/request?tenant_id=${encodeURIComponent(tenantId)}`}
           icon={Shield}
           label="Request support access"
           onNavigate={onClose}

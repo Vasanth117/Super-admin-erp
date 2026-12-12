@@ -18,7 +18,7 @@ import {
   LifecycleTransitionsPanel,
 } from "@/features/super-admin/components/lifecycle/lifecycle-bottom-panels";
 import { LifecycleRulesModal } from "@/features/super-admin/components/lifecycle/lifecycle-rules-modal";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { LifecycleBoardPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import type { LifecycleBoardCard, LifecycleBoardColumn } from "@/features/super-admin/types/lifecycle-page";
@@ -81,17 +81,7 @@ export function LifecycleListScreen() {
   });
 
   if (isLoading && !data) {
-    return (
-      <div className="space-y-5">
-        <Shimmer className="h-10 w-64" />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Shimmer key={i} className="h-[108px] w-full rounded-xl" />
-          ))}
-        </div>
-        <Shimmer className="h-[420px] w-full rounded-xl" />
-      </div>
-    );
+    return <LifecycleBoardPageSkeleton />;
   }
 
   const page = data;

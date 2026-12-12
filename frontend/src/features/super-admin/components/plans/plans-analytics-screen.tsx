@@ -10,7 +10,7 @@ import {
   planDisplayLabel,
   sortedPlanEntries,
 } from "@/features/super-admin/components/dashboard/dashboard-plan-chart";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PlanAnalyticsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -53,7 +53,7 @@ export function PlansAnalyticsScreen() {
   const donutStops = useMemo(() => buildDonutStops(segments), [segments]);
   const arrTitle = data?.arr_chart_mode === "subscribers" ? "Subscribers by plan" : "ARR by plan";
 
-  if (isLoading && !data) return <Shimmer className="h-[520px] w-full rounded-xl" />;
+  if (isLoading && !data) return <PlanAnalyticsPageSkeleton />;
 
   return (
     <div className="min-w-0 space-y-5">

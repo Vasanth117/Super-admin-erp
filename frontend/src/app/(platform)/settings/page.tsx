@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { GlobalSettingsPageScreen } from "@/features/super-admin/components/settings/global-settings-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="settings" />;
+  return <GlobalSettingsPageScreen />;
 }

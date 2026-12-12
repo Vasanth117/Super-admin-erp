@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { SupportAccessPageScreen } from "@/features/super-admin/components/support-access/support-access-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="support-access" />;
+  return <SupportAccessPageScreen />;
 }

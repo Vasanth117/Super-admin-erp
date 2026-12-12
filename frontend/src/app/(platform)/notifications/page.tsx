@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { NotificationsPageScreen } from "@/features/super-admin/components/notifications/notifications-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="notifications" />;
+  return <NotificationsPageScreen />;
 }

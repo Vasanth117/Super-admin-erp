@@ -20,10 +20,13 @@ const nextConfig: NextConfig = {
     ...(apiPrefix ? { NEXT_PUBLIC_API_PREFIX: apiPrefix } : {}),
   },
   async rewrites() {
-    if (!apiUrl || apiUrl.includes("localhost") || apiUrl.includes("127.0.0.1")) {
+    const target =
+      apiUrl?.trim() ||
+      (process.env.VERCEL === "1" ? "" : "http://127.0.0.1:8002");
+    if (!target) {
       return [];
     }
-    const base = apiUrl.replace(/\/$/, "");
+    const base = target.replace(/\/$/, "");
     return [
       {
         source: `${apiPrefixPath}/:path*`,

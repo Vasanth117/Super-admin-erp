@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { IncidentsPageScreen } from "@/features/super-admin/components/incidents/incidents-page-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="incidents" />;
+export default function IncidentsPage() {
+  return <IncidentsPageScreen />;
 }

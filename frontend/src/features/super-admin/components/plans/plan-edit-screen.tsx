@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { deleteCatalogPlan, fetchPlanEditPage, publishPlan, savePlanDraft } from "@/features/super-admin/api/plans-page";
 import { PlansDeleteModal } from "@/features/super-admin/components/plans/plans-delete-modal";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { FormPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { PlanEditModulesPanel } from "@/features/super-admin/components/plans/plan-edit-modules-panel";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
@@ -138,7 +138,9 @@ export function PlanEditScreen({ planCode }: Props) {
     onError: (e) => setActionError(e instanceof Error ? e.message : "Publish failed"),
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[600px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <FormPageSkeleton ariaLabel="Loading plan" sections={4} withBackLink />;
+  }
   if (!data) return null;
 
   const trialOptions = Array.isArray(data.trial_day_options) && data.trial_day_options.length

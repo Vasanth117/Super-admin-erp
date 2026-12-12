@@ -46,6 +46,24 @@ export type CustomDomainsPage = {
   tenant_options: BrandingTenantOption[];
 };
 
+export type CustomDomainCreateRequest = {
+  tenant_id: string;
+  domain: string;
+};
+
+export type CustomDomainCreateResult = {
+  domain_id: string;
+  domain: string;
+  message: string;
+};
+
+export type DomainDnsCheckResult = {
+  domain_id: string;
+  dns_label: string;
+  dns_tone: DnsTone;
+  alert_message: string;
+};
+
 export type BrandingLogoField = {
   file_name?: string | null;
   file_size_display?: string | null;

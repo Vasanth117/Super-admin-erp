@@ -1,11 +1,11 @@
 ﻿import { Suspense } from "react";
 
 import { EntitlementsListScreen } from "@/features/super-admin/components/entitlements/entitlements-list-screen";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { SimpleHeaderTableSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 
 export default function EntitlementsPage() {
   return (
-    <Suspense fallback={<Shimmer className="h-[560px] w-full rounded-xl" />}>
+    <Suspense fallback={<SimpleHeaderTableSkeleton ariaLabel="Loading entitlements" />}>
       <EntitlementsListScreen />
     </Suspense>
   );

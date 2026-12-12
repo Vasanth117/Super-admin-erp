@@ -42,7 +42,7 @@ export function DashboardAnnouncementsPanel({
             View all
           </Link>
           <Link
-            href="/notifications?create=1"
+            href="/notifications/new"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-medium text-[#0f172a] shadow-sm hover:bg-[#f8fafc]"
           >
             <Plus className="size-3.5" strokeWidth={2} aria-hidden />

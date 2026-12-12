@@ -142,7 +142,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
         <TenantHeader
           header={header}
           avatarBg={avatarBg}
-          supportAccessHref={`/support-access?tenant_id=${encodeURIComponent(header.tenant_id)}`}
+          supportAccessHref={`/support-access/request?tenant_id=${encodeURIComponent(header.tenant_id)}`}
           onEdit={() => setEditOpen(true)}
           onChangePlan={() => setTab("subscription")}
         />

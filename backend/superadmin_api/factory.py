@@ -35,6 +35,9 @@ async def lifespan(_: FastAPI):
     configure_logging()
     start_erp_route_watch(enabled=get_settings().app_env != "production")  # watches ERPSYSTEM route modules
     await connect_to_mongo()
+    from app.modules.platform_identity.role_definition_sync import sync_platform_role_definitions_from_code
+
+    await sync_platform_role_definitions_from_code()
     await connect_redis()
     yield
     await close_redis()
