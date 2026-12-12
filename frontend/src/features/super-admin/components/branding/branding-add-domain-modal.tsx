@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { BrandingTenantOption } from "@/features/super-admin/types/platform-branding-page";
 import {
@@ -20,16 +20,38 @@ type Props = {
 };
 
 export function BrandingAddDomainModal({ open, tenants, onClose, onSubmit, submitting }: Props) {
-  const [tenantId, setTenantId] = useState(tenants[0]?.tenant_id ?? "");
+  const [tenantId, setTenantId] = useState("");
   const [domain, setDomain] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setDomain("");
+    setTenantId((current) => {
+      if (current && tenants.some((t) => t.tenant_id === current)) return current;
+      return tenants[0]?.tenant_id ?? "";
+    });
+  }, [open, tenants]);
 
   if (!open) return null;
 
   const invalid = domain.trim().length > 0 && !isValidHostname(domain);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className={cn("w-full max-w-md rounded-xl border bg-white p-6 shadow-xl", saShell.cardBorder)}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <div
+        className={cn(
+          "w-full max-w-md rounded-xl border bg-white p-6 shadow-xl",
+          saShell.cardBorder,
+        )}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="branding-add-domain-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 className="text-lg font-semibold text-[#0f172a]">Add domain</h2>
         <p className="mt-1 text-sm text-[#64748b]">Map a custom hostname to a college portal.</p>
 

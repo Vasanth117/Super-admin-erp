@@ -24,7 +24,6 @@ import {
   Receipt,
   RefreshCw,
   Scale,
-  Settings,
   Shield,
   ShieldCheck,
   UserCog,
@@ -74,7 +73,6 @@ export const superAdminNavigation: SuperAdminNavGroup[] = [
     items: [
       { label: "Platform users", href: "/users", icon: UserCog },
       { label: "Branding & domains", href: "/branding", icon: Palette },
-      { label: "Platform configuration", href: "/configuration", icon: Settings },
       { label: "Integrations", href: "/integrations", icon: Cable },
       { label: "API & developer", href: "/api-developer", icon: Code2 },
     ],

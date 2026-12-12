@@ -26,10 +26,10 @@
 | 13 | Platform User & Access Management | `2:14` | `/users` | Route + backlog |
 | 14 | Branding & White Label | `2:15` | `/branding` | Route + backlog |
 | 15 | Platform Configuration | `2:16` | `/configuration` | Route + backlog |
-| 16 | Integration & Provider Management | `2:17` | `/integrations` | Route + backlog |
-| 17 | API & Developer Management | `2:18` | `/api-developer` | Route + backlog |
-| 18 | Platform Monitoring & Infrastructure | `2:19` | `/monitoring` | Route + backlog |
-| 19 | Incidents & Maintenance | `2:20` | `/incidents` | Route + backlog |
+| 16 | Integration & Provider Management | `2:17` | `/integrations` | Route + catalogue + configure drawer (API-backed) |
+| 17 | API & Developer Management | `2:18` | `/api-developer` | Route + keys / webhooks / usage / logs (API-backed) |
+| 18 | Platform Monitoring & Infrastructure | `2:19` | `/monitoring` | Overview + tenant performance (API-backed) |
+| 19 | Incidents & Maintenance | `2:20` | `/incidents`, `/incidents/[id]` | List, detail, declare, schedule maintenance |
 | 20 | Security & Access Governance | `2:21` | `/security` | Route + backlog |
 | 21 | Controlled Tenant Support Access | `2:22` | `/support-access` | Route + backlog |
 | 22 | Audit & Activity Management | `2:23` | `/audit` | Route + backlog |

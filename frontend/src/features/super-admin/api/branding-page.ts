@@ -7,6 +7,8 @@ import type {
   TenantBrandingEditorPage,
 } from "@/features/super-admin/types/platform-branding-page";
 import { apiRequest } from "@/lib/api/client";
+import { applyAuthHeaders } from "@/lib/api/auth-headers";
+import { apiBaseUrl } from "@/lib/env";
 
 export async function fetchCustomDomainsPage(selectedDomainId?: string): Promise<CustomDomainsPage> {
   const params = new URLSearchParams();
@@ -63,6 +65,18 @@ export async function resetTenantBranding(tenantId: string): Promise<TenantBrand
     `/platform/branding/tenants/${encodeURIComponent(tenantId)}/reset`,
     { method: "POST" },
   );
+}
+
+export async function fetchBrandingAssetBlob(tenantId: string, storageKey: string): Promise<Blob> {
+  const headers = new Headers();
+  applyAuthHeaders(headers);
+  const params = new URLSearchParams({ storage_key: storageKey });
+  const path = `/platform/branding/tenants/${encodeURIComponent(tenantId)}/file?${params.toString()}`;
+  const res = await fetch(`${apiBaseUrl()}${path}`, { method: "GET", headers, credentials: "include" });
+  if (!res.ok) {
+    throw new Error(`Could not load branding asset (${res.status})`);
+  }
+  return res.blob();
 }
 
 export async function uploadTenantBrandingAsset(

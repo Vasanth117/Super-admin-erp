@@ -9,7 +9,6 @@ export type SuperAdminModuleId =
   | "contracts"
   | "users"
   | "branding"
-  | "configuration"
   | "integrations"
   | "api-developer"
   | "monitoring"
@@ -110,12 +109,6 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     figmaPage: "14 – Branding & White Label",
     apiHints: ["/platform/configuration/branding", "/platform/domains"],
   },
-  configuration: {
-    title: "Platform configuration",
-    description: "Global providers and platform settings.",
-    figmaPage: "15 – Platform Configuration",
-    apiHints: ["/platform/configuration/*"],
-  },
   integrations: {
     title: "Integrations",
     description: "Provider health and connection status.",
@@ -126,19 +119,19 @@ export const moduleWorkbench: Record<SuperAdminModuleId, ModuleWorkbenchMeta> = 
     title: "API & developer",
     description: "API clients, keys, webhooks, and usage.",
     figmaPage: "17 – API & Developer Management",
-    apiHints: ["/platform/developer/*"],
+    apiHints: ["/platform/api-developer"],
   },
   monitoring: {
     title: "Monitoring",
     description: "Service health, workers, and tenant health summary.",
     figmaPage: "18 – Platform Monitoring & Infrastructure",
-    apiHints: ["/platform/dashboard/service-health", "/platform/ops/*"],
+    apiHints: ["/platform/monitoring/page", "/platform/operations/health"],
   },
   incidents: {
     title: "Incidents & maintenance",
     description: "Incident timeline and planned maintenance.",
     figmaPage: "19 – Incidents & Maintenance",
-    apiHints: ["/platform/ops/incidents"],
+    apiHints: ["/platform/incidents/page", "/platform/operations/incidents"],
   },
   helpdesk: {
     title: "Support & helpdesk",

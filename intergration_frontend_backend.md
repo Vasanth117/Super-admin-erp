@@ -328,6 +328,8 @@ Seed role catalog (once per environment): `py scripts/bootstrap_platform_roles.p
 | `/platform/branding/tenants/{tenant_id}/publish` | POST | `PLATFORM_CONFIG_MANAGE` | Publish colours, login background, email footer, assets |
 | `/platform/branding/tenants/{tenant_id}/reset` | POST | `PLATFORM_CONFIG_MANAGE` | Reset draft to platform defaults |
 | `/platform/branding/tenants/{tenant_id}/assets/{logo\|favicon}` | POST (multipart) | `PLATFORM_CONFIG_MANAGE` | Upload logo or favicon |
+| `/platform/branding/tenants/{tenant_id}/files/{storage_key}` | GET | `PLATFORM_CONFIG_READ` | Stream uploaded logo/favicon (path form) |
+| `/platform/branding/tenants/{tenant_id}/file?storage_key=` | GET | `PLATFORM_CONFIG_READ` | Same asset; preferred for preview (avoids path encoding issues) |
 
 Primary domains on existing colleges are auto-synced into `tenant_domains` on first page load. CNAME target default: `tenants.collegeerp.io`.
 
@@ -335,6 +337,106 @@ Frontend: `BrandingDomainsScreen` (`/branding`), `BrandingEditorScreen` (`/brand
 
 ```powershell
 py -3 -m pytest tests/test_platform_branding_page.py -q
+```
+
+### Platform configuration (`/configuration`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/configuration/page?tab=` | GET | `PLATFORM_CONFIG_READ` | Tabbed UI payload: **General**, Academic defaults, Localization, Limits & quotas, **Feature flags**, Email & SMS |
+| `/platform/configuration/page` | PATCH | `PLATFORM_CONFIG_MANAGE` | Save allowlisted global platform defaults (timezone, currency, session/MFA defaults, quotas, email/SMS toggles) |
+| `/platform/configuration/feature-flags` | POST | `PLATFORM_CONFIG_MANAGE` | Create a new global rollout flag (`code`, description, environment, rollout mode) |
+| `/platform/configuration/feature-flags/{code}` | PATCH | `PLATFORM_CONFIG_MANAGE` | Enable/disable a platform feature flag |
+| `/platform/configuration/history` | GET | `PLATFORM_CONFIG_READ` | Version history for platform settings (Change history modal) |
+| `/platform/configuration` | GET/PATCH | `PLATFORM_CONFIG_*` | Legacy raw settings document (same allowlist as page save) |
+
+Frontend: `PlatformConfigurationScreen` (`/configuration?tab=general|feature_flags|…`), `platform-configuration-page.ts`. Seeded flags match Figma samples (`new_fee_engine`, `ai_timetable`, `whatsapp_alerts`, `legacy_reports`).
+
+```powershell
+py -3 -m pytest tests/test_platform_configuration_page.py -q
+```
+
+### Integrations (`/integrations`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/integrations/page?tab=` | GET | `INTEGRATION_READ` | Tabbed catalogue (All, Payments, Messaging, Identity, Storage, Accounting) with Figma-style cards |
+| `/platform/integrations/providers/{code}/editor` | GET | `INTEGRATION_READ` | Configure drawer fields + connection health banner |
+| `/platform/integrations/providers/{code}/editor` | PATCH | `INTEGRATION_MANAGE` | Save mode, keys (encrypted refs), webhook URL/secret, connect provider |
+| `/platform/integrations/providers/{code}/test-connection` | POST | `INTEGRATION_MANAGE` | Test configured webhook/connection URL |
+
+Frontend: `IntegrationsPageScreen`, `IntegrationConfigureDrawer`, `integrations-page.ts`.
+
+**Data model:** `integration_providers` stores catalogue metadata (`ui_category`, `icon_key`, `card_layout`, `webhook_path`). Global `integration_configurations` + `integration_health` + tenant-scoped configs drive status, metrics, and footers. Card metrics use configuration `metadata` (e.g. `delivery_rate`, `sent_30d`, `protocol`) and live tenant counts — no demo placeholders at runtime. **Connected** requires Super Admin save plus stored credential refs (`platform_configured_at`).
+
+Optional env: `PLATFORM_WEBHOOK_BASE_URL` — public API base used to suggest webhook URLs when saving providers that define `webhook_path`.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_integrations_page.py -q
+```
+
+Covers: catalogue/tab counts, per-category editor field templates, legacy demo sanitization, save→connected flow, degraded health, tenant usage counts, role permissions (ops read-only, sales denied), and test-connection validation.
+
+### Monitoring (`/monitoring`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/monitoring/page?tab=` | GET | `PLATFORM_OPS_READ` | **overview** — KPIs, incident banner, latency chart (from request logs), services table (live probes) |
+| `/platform/monitoring/page?tab=tenants` | GET | `PLATFORM_OPS_READ` | **Tenant performance** — search + region/plan filters, per-tenant 24h metrics from `platform_api_request_logs` |
+
+Frontend: `MonitoringPageScreen`, `monitoring-page.ts`. Tabs: Overview · Tenant performance. Auto-refresh every 30s on overview.
+
+**Data sources (no demo placeholders):** `platform_ops` probes (MongoDB, Redis, RabbitMQ, Celery), `service_health_snapshots` (30d uptime), `platform_incidents` / queue depth banner, `platform_api_request_logs`, `refresh_tokens` (active sessions). CPU/memory and platform storage gauges stay empty until infra metrics are ingested. Optional env: `PLATFORM_GRAFANA_URL`, `PLATFORM_MONITORING_REGION`, `PLATFORM_QUEUE_DEPTH_THRESHOLD`.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_monitoring_page.py -q
+```
+
+### Incidents & maintenance (`/incidents`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/incidents/page?tab=` | GET | `PLATFORM_OPS_READ` | **open** / **resolved** — incident table; **maintenance** — windows; **status** — component health + active incidents |
+| `/platform/incidents/{id}/page` | GET | `PLATFORM_OPS_READ` | Detail: timeline, commander, affected scope, info banner |
+| `/platform/incidents/page/declare` | POST | `PLATFORM_OPS_MANAGE` | Declare incident (timeline + assign commander) |
+| `/platform/incidents/page/maintenance` | POST | `PLATFORM_OPS_MANAGE` | Schedule maintenance window (notifies tenant count) |
+| `/platform/incidents/{id}/status-update` | POST | `PLATFORM_OPS_MANAGE` | Public status timeline entry |
+| `/platform/incidents/{id}/resolve` | POST | `PLATFORM_OPS_MANAGE` | Resolve incident |
+
+Also available: `/platform/operations/incidents` CRUD (core `platform_ops` API).
+
+Frontend: `IncidentsPageScreen`, `IncidentDetailScreen`, declare modal + schedule drawer, `incidents-page.ts`. Routes: `/incidents`, `/incidents/[incidentId]`.
+
+**Collections:** `platform_incidents`, `incident_history`, `platform_maintenance_windows`. No seeded demo rows — empty states until you declare/schedule.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_incidents_page.py -q
+```
+
+### API & developer (`/api-developer`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/api-developer/page?tab=` | GET | `PLATFORM_API_DEVELOPER_READ` | Tabs: API keys, Webhooks, Usage, Request logs (Figma layout payloads) |
+| `/platform/api-developer/keys/create-form` | GET | `PLATFORM_API_DEVELOPER_MANAGE` | Scope + tenant options for create-key modal |
+| `/platform/api-developer/keys` | POST | `PLATFORM_API_DEVELOPER_MANAGE` | Create key — returns **full key once** (SHA-256 hash stored) |
+| `/platform/api-developer/keys/{id}/revoke` | POST | `PLATFORM_API_DEVELOPER_MANAGE` | Revoke when body `confirm` is `REVOKE` |
+| `/platform/api-developer/webhooks` | POST | `PLATFORM_API_DEVELOPER_MANAGE` | Register outbound webhook endpoint |
+
+Frontend: `ApiDeveloperPageScreen`, `api-developer-modals.tsx`, `api-developer-page.ts`.
+
+**Collections:** `platform_api_keys`, `platform_developer_webhooks`, `platform_webhook_delivery_logs`, `platform_api_request_logs`, `platform_api_usage_daily` (chart seed when empty). Top endpoints aggregate from request logs when present.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_api_developer_page.py -q
 ```
 
 ### Contracts & renewals (`/contracts`)

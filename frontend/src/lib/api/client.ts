@@ -92,11 +92,12 @@ export async function apiRequest<T>(
       signal,
       credentials: "include",
     });
-  } catch {
+  } catch (cause) {
     const err = new Error(
-      "Unable to reach the server. Check your connection and try again.",
+      "Unable to reach the server. Start the Super Admin API on port 8002 (uvicorn) and refresh the page.",
     ) as Error & { status?: number; code?: string; requestId?: string | null };
     err.status = 0;
+    err.cause = cause;
     throw err;
   }
 

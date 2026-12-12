@@ -16,6 +16,13 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/configuration" || pathname.startsWith("/configuration/")) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/dashboard";
+    target.search = "";
+    return NextResponse.redirect(target);
+  }
+
   const hasSession = Boolean(request.cookies.get(AUTH_SESSION_COOKIE)?.value);
   const isPublic =
     pathname === "/login" || pathname.startsWith("/login/");
@@ -23,6 +30,7 @@ export function proxy(request: NextRequest) {
   if (!hasSession && !isPublic) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
+    loginUrl.search = "";
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

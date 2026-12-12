@@ -27,6 +27,18 @@ _WATCH_RELATIVE = (
     "app/modules/platform_commerce/contracts_page_schemas.py",
     "app/modules/platform_entitlements/router.py",
     "app/modules/platform_entitlements/entitlements_page_service.py",
+    "app/modules/platform/branding_page_service.py",
+    "app/modules/platform/integrations_page_service.py",
+    "app/modules/platform/integrations_page_schemas.py",
+    "app/modules/platform/integrations_page_catalog.py",
+    "app/modules/platform/monitoring_page_service.py",
+    "app/modules/platform/monitoring_page_schemas.py",
+    "app/modules/platform/incidents_page_service.py",
+    "app/modules/platform/incidents_page_schemas.py",
+    "app/modules/platform_ops/maintenance_service.py",
+    "app/modules/platform_ops/models.py",
+    "app/modules/platform/platform_configuration_page_service.py",
+    "app/modules/platform/platform_configuration_page_schemas.py",
 )
 
 _POLL_SECONDS = 2.0

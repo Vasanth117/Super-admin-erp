@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { MonitoringPageScreen } from "@/features/super-admin/components/monitoring/monitoring-page-screen";
 
-export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="monitoring" />;
+export default function MonitoringPage() {
+  return <MonitoringPageScreen />;
 }

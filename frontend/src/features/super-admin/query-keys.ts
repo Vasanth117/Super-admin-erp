@@ -18,6 +18,34 @@ export function platformBrandingTenantKey(tenantId: string) {
   return ["super-admin", "branding-tenant", tenantId] as const;
 }
 
+export function integrationsPageKey(tab: string) {
+  return ["super-admin", "integrations-page", tab] as const;
+}
+
+export function integrationEditorKey(providerCode: string) {
+  return ["super-admin", "integration-editor", providerCode] as const;
+}
+
+export function apiDeveloperPageKey(tab: string) {
+  return ["super-admin", "api-developer-page", tab] as const;
+}
+
+export function apiKeyCreateFormKey() {
+  return ["super-admin", "api-key-create-form"] as const;
+}
+
+export function monitoringPageKey(filters: Record<string, string>) {
+  return ["super-admin", "monitoring-page", filters] as const;
+}
+
+export function incidentsPageKey(tab: string) {
+  return ["super-admin", "incidents-page", tab] as const;
+}
+
+export function incidentDetailPageKey(incidentId: string) {
+  return ["super-admin", "incident-detail-page", incidentId] as const;
+}
+
 export const superAdminQueryKeys = {
   all: ["super-admin"] as const,
   dashboard: (filters: Record<string, string | undefined>) =>
