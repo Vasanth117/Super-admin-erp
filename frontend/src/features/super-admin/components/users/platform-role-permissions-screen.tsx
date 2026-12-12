@@ -9,7 +9,7 @@ import {
   fetchPlatformRoleDetailPage,
   savePlatformRolePermissions,
 } from "@/features/super-admin/api/platform-users-page";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CompactPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { platformRoleDetailKey } from "@/features/super-admin/query-keys";
 import type { RolePermissionArea } from "@/features/super-admin/types/platform-users-page";
@@ -40,7 +40,7 @@ export function PlatformRolePermissionsScreen({ roleCode }: { roleCode: string }
   });
 
   if (isLoading && !data) {
-    return <Shimmer className="h-[520px] w-full rounded-xl" />;
+    return <CompactPageSkeleton ariaLabel="Loading role permissions" blocks={3} />;
   }
 
   if (!data) return null;

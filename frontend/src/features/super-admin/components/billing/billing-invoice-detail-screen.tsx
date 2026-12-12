@@ -19,7 +19,7 @@ import { BillingResendModal } from "@/features/super-admin/components/billing/bi
 import { BillingVoidModal } from "@/features/super-admin/components/billing/billing-void-modal";
 import { SaActionHint } from "@/features/super-admin/components/billing/sa-action-hint";
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CompactPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import { Button } from "@/components/ui/button";
@@ -119,7 +119,9 @@ export function BillingInvoiceDetailScreen({
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[560px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <CompactPageSkeleton ariaLabel="Loading invoice" withHeader blocks={3} />;
+  }
   if (!data) return null;
 
   return (

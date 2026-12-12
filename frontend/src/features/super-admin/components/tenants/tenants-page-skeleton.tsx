@@ -6,20 +6,12 @@ import {
   SkeletonKpiCard,
   SkeletonTableCard,
 } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { SkeletonPageHeader } from "@/features/super-admin/components/shared/platform-page-skeletons";
 
 export function TenantsPageSkeleton() {
   return (
     <div className="space-y-5" aria-busy aria-label="Loading colleges">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <Shimmer className="h-8 w-[220px] max-w-full]" />
-          <Shimmer className="h-4 w-[320px] max-w-full" variant="muted" />
-        </div>
-        <div className="flex gap-2">
-          <Shimmer className="h-10 w-[120px] rounded-lg" />
-          <Shimmer className="h-10 w-[140px] rounded-lg" />
-        </div>
-      </div>
+      <SkeletonPageHeader actionCount={2} />
 
       <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (

@@ -34,9 +34,9 @@
 | 21 | Controlled Tenant Support Access | `2:22` | `/support-access` | Route + backlog |
 | 22 | Audit & Activity Management | `2:23` | `/audit` | Route + backlog |
 | 23 | Backup & Disaster Recovery | `2:24` | `/backup` | Route + backlog |
-| 24 | Platform Notifications & Announcements | `2:25` | `/notifications` | Route + backlog |
+| 24 | Platform Notifications & Announcements | `2:25` | `/notifications` | **Done** — page API, templates catalog, announcements CRUD/publish |
 | 25 | Support & Helpdesk | `2:26` | `/helpdesk` | Route + backlog |
-| 26 | Platform Analytics & BI | `2:27` | `/analytics` | Route + backlog |
+| 26 | Platform Analytics & BI | `2:27` | `/analytics` | **Done** — BI page API + charts (ARR, funnel, state, cohort) |
 | 27 | Policies & Compliance | `2:28` | `/compliance` | Route + backlog |
 | 28 | Demo Mode Management | `2:29` | `/demo` | Route + backlog |
 | 29 | Global Settings & System States | `2:30` | `/settings` | Route + backlog |

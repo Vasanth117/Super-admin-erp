@@ -19,7 +19,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { fetchMonitoringPage } from "@/features/super-admin/api/monitoring-page";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import {
+  MonitoringPageSkeleton,
+  MonitoringTenantTabSkeleton,
+} from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { monitoringPageKey } from "@/features/super-admin/query-keys";
 import type {
   MonitoringKpiCard,
@@ -124,7 +127,7 @@ export function MonitoringPageScreen() {
     router.push(`/monitoring?${params.toString()}`);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <MonitoringPageSkeleton />;
 
   if (isError && !data) {
     const message =
@@ -224,7 +227,7 @@ export function MonitoringPageScreen() {
           onPlanChange={(v) => setFilter("plan", v)}
         />
       ) : activeTab === "tenants" && isFetching ? (
-        <Shimmer className="h-[320px] w-full min-w-0 rounded-xl" />
+        <MonitoringTenantTabSkeleton />
       ) : null}
     </div>
   );

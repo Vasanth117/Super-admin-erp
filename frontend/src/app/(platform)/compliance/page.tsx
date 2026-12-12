@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { CompliancePageScreen } from "@/features/super-admin/components/compliance/compliance-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="compliance" />;
+  return <CompliancePageScreen />;
 }

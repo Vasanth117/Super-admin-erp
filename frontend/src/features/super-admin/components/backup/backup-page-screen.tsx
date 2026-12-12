@@ -8,7 +8,7 @@ import { fetchBackupPage, postBackupRunNow } from "@/features/super-admin/api/ba
 import { BackupPolicyModal } from "@/features/super-admin/components/backup/backup-policy-modal";
 import { BackupRestoreModal } from "@/features/super-admin/components/backup/backup-restore-modal";
 import { StatusPill } from "@/features/super-admin/components/incidents/incidents-shared";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { KpiTabsFiltersTableSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import {
   PlatformKpiCard,
   type PlatformKpiCardModel,
@@ -106,7 +106,17 @@ export function BackupPageScreen() {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) {
+    return (
+      <KpiTabsFiltersTableSkeleton
+        ariaLabel="Loading backup and recovery"
+        headerActions={2}
+        tabs={0}
+        filters={0}
+        tableRows={8}
+      />
+    );
+  }
 
   if (isError && !data) {
     return (

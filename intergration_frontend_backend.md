@@ -506,8 +506,147 @@ Frontend: `BackupPageScreen`, `BackupPolicyModal`, `BackupRestoreModal`, `backup
 ```powershell
 cd backend
 py -3 -m pytest tests/test_platform_backup_page.py -q
+
+### Controlled support access (`/support-access`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/support-access/page` | GET | `SUPPORT_ACCESS_REQUEST` | Tabs (pending/active/expired/denied), info banner, request list. Query: `tab` |
+| `/platform/support-access/request-form` | GET | `SUPPORT_ACCESS_REQUEST` | Colleges, tickets by tenant, module chips, duration options, safeguards |
+| `/platform/support-access/page/requests` | POST | `SUPPORT_ACCESS_REQUEST` | Submit request (`tenant_id`, `ticket_id`, `access_mode`, `module_keys`, `duration_minutes`, `justification`) → pending tab page |
+| `/platform/support-access/page/requests/{request_id}/decision` | POST | `SUPPORT_ACCESS_APPROVE` | Approve or deny (`decision`, optional `notes`) → pending tab page |
+| `/platform/support-access/page/requests/{request_id}/start` | POST | `SUPPORT_ACCESS_EXECUTE` | Start approved session (requester) → session page payload |
+| `/platform/support-access/sessions/{session_id}/page` | GET | `SUPPORT_ACCESS_EXECUTE` | Session metadata, expiry warning, recorded actions table |
+| `/platform/support-access/sessions/{session_id}/end` | POST | `SUPPORT_ACCESS_EXECUTE` | End active session (operator who owns session) |
+| `/platform/support-access/requests` (module router) | POST | `SUPPORT_ACCESS_REQUEST` | Legacy create API |
+| `/platform/support-access/requests/{id}/decision` | POST | `SUPPORT_ACCESS_APPROVE` | Approve/deny pending request (UI optional) |
+
+Frontend: `SupportAccessPageScreen`, `SupportAccessRequestScreen`, `SupportAccessSessionScreen`, `support-access-page.ts`. Routes: `/support-access`, `/support-access/request`, `/support-access/sessions/[sessionId]`.
+
+**Module tests (service layer):** page tabs/rows, request form shape, submit → pending row, session detail + end session, permission denial.
+
+```powershell
+cd backend
+py -3 -m pytest tests/test_platform_support_access_page.py -q
+```
+
+### Audit logs (`/audit`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/audit/page` | GET | `PLATFORM_AUDIT_READ` | Tamper-evident event table + filters. Query: `q`, `date_range` (`last_7_days` \| `last_30_days` \| `last_90_days` \| `all`), `actor_id`, `action`, `college_id`, `offset`, `limit`, `event_id` |
+| `/platform/audit/page/events/{event_id}` | GET | `PLATFORM_AUDIT_READ` | Event detail fields + JSON metadata (`evt_p_*` platform, `evt_t_*` tenant, `evt_s_*` security) |
+
+**Sources merged:** `platform_audit_logs`, tenant `audit_logs`, selected `security_events` (e.g. login failures).
+
+**Routing:** Page routes are registered **before** `platform_security`’s legacy `GET /platform/audit/{audit_id}` so `/platform/audit/page` is not parsed as `audit_id=page` (which returned `Invalid audit id`).
+
+Frontend: `AuditPageScreen`, `AuditEventDetailPanel`, `audit-page.ts`. Routes: `/audit` — all actors (no `actor_id` filter; click a name to drill down), `/audit/actors/[actorId]` — one actor only. Event detail panel when `?event=evt_*`.
+
+**Module tests:** page shape, filters, merged rows, event detail, 404, permission denial.
+
+```powershell
+cd backend
+py -3 -m pytest tests/test_platform_audit_page.py -q
+```
+
+### Business intelligence (`/analytics`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/analytics/page` | GET | `PLATFORM_ANALYTICS_READ` | BI dashboard: KPIs (ARR, NRR, churn, CAC payback, module adoption), ARR-by-quarter (new/expansion), lead→live funnel, revenue by state, cohort retention (`?fiscal_year=`) |
+| `/platform/analytics/revenue` | GET | `PLATFORM_ANALYTICS_READ` | Raw revenue/MRR aggregates (used by dashboard) |
+| `/platform/analytics/tenants` | GET | `PLATFORM_ANALYTICS_READ` | Tenant counts |
+| `/platform/analytics/sales` | GET | `PLATFORM_ANALYTICS_READ` | CRM lead totals |
+| `/platform/analytics/subscriptions` | GET | `PLATFORM_ANALYTICS_READ` | Subscription status counts |
+
+**Business logic:** `platform_bi_page_settings` stores page/chart section copy. `get_analytics_bi_page` composes live data from `platform_analytics.service` (MRR/ARR), `SalesLead` stages (funnel), active `Tenant` + subscription snapshots (state revenue — real `address.state` or **Unassigned**), cohort retention by tenant `created_at` year, and plan entitlements (module adoption). ARR quarter **New** from subscriptions created in quarter; **Expansion** from paid invoice proceeds exceeding new ARR when present. Churn KPI uses 12‑month suspensions with 90‑day trend; CAC payback derived from lead/win ratio when wins exist, else **—**.
+
+**Frontend:** `AnalyticsBiPageScreen`, `analytics-bi-page.ts`, route `/analytics`. FY selector, Export / New report actions when `can_export` / `can_new_report`. Charts: stacked ARR bars (#2563eb / #8b5cf6), funnel pills, state bars, cohort SVG lines.
+
+```powershell
+py -3 -m pytest tests/test_platform_analytics_bi_page.py -q
+```
+
+### Notifications & announcements (`/notifications`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/notifications/page` | GET | `PLATFORM_CONFIG_READ` | KPIs, tabs, announcements or templates (query `tab=announcements\|templates`), table headers from settings |
+| `/platform/notifications/create/form` | GET | `PLATFORM_CONFIG_MANAGE` | Legacy compact form (kind/audience) |
+| `/platform/notifications/announcements/new/form` | GET | `PLATFORM_CONFIG_MANAGE` | Full **New announcement** page: audience/recipient/priority options, channel defaults, schedule default |
+| `/platform/notifications/announcements/preview` | POST | `PLATFORM_CONFIG_MANAGE` | Live preview panel (banner, recipients, SMS cost estimate) |
+| `/platform/notifications/announcements/save` | POST | `PLATFORM_CONFIG_MANAGE` | Save draft, schedule, or send test (`intent`: `draft` \| `schedule` \| `test`) |
+| `/platform/notifications/announcements` | POST | `PLATFORM_CONFIG_MANAGE` | Create draft `PlatformAnnouncement` (`title`, `audience_line`, `kind`, `body`) |
+| `/platform/notifications/announcements/{record_id}/publish` | POST | `PLATFORM_CONFIG_MANAGE` | Publish draft; sets `recipient_count` from active colleges when applicable |
+| `/platform/notifications/templates/{template_id}` | PATCH | `PLATFORM_CONFIG_MANAGE` | Enable/disable non-system templates (`is_active`) |
+
+**Business logic:** `platform_notification_page_settings` (copy/headers), `platform_notification_templates` (module-scoped catalog seeded once — onboarding, billing, subscriptions, helpdesk, security, compliance, incidents, backup, analytics), existing `platform_announcements` for broadcasts (also surfaced on dashboard). Pending delivery automation remains future work; templates are configuration records for operators.
+
+**Frontend:** `NotificationsPageScreen`, `NotificationsNewAnnouncementScreen`, route `/notifications/new` (Figma composer: form + preview, Save draft / Send test / Schedule). List at `/notifications?tab=`. Dashboard links to `/notifications/new`.
+
+```powershell
+py -3 -m pytest tests/test_platform_notifications_page.py -q
+```
+
+### Global settings (`/settings`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/settings/page` | GET | `PLATFORM_CONFIG_READ` | Sidebar nav + section payload. Query: `section` (`organisation` default shows Organisation + Tax + Environments; also `security`, `email_sms`, `tax_invoicing`, `data_retention`, `environments`) |
+| `/platform/settings/page` | PATCH | `PLATFORM_CONFIG_MANAGE` | Persist organisation, tax, security, email/SMS, retention fields |
+| `/platform/settings/profile/page` | GET | `PLATFORM_CONFIG_READ` | My profile summary, personal details, security rows |
+| `/platform/settings/profile/page` | PATCH | `PLATFORM_CONFIG_READ` | Save own name, phone, timezone, language (scoped to current operator) |
+
+**Business logic (ERPSYSTEM):** `platform_global_settings` singleton (legal entity, tax, senders, retention, admin host URLs). Environment table counts live `tenants` (production / demo / staging domain match). `platform_operator_preferences` stores per-operator phone, timezone, language; MFA/recovery copy from `platform_users` + preferences. Distinct from tabbed `/platform/configuration/page` (academic limits & feature flags).
+
+**Frontend:** `GlobalSettingsPageScreen`, `GlobalSettingsProfileScreen`, `global-settings-page.ts`, routes `/settings`, `/settings/profile`.
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_platform_global_settings_page.py -q
 cd ../frontend
 npm run typecheck
+```
+
+### Demo mode management (`/demo`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/demo/page` | GET | `PLATFORM_TENANT_READ` | DEMO environment badge, purple banner, demo tenant table (host, prepared for, dataset, owner, expires, status); `can_manage` for create |
+| `/platform/demo/create/form` | GET | `PLATFORM_TENANT_MANAGE` | Create drawer: linked leads, sample datasets, module catalogue, expiry presets, defaults |
+| `/platform/demo/tenants` | POST | `PLATFORM_TENANT_MANAGE` | Provision demo college (`demo_name`, optional `linked_lead_id`, `dataset_key`, `module_codes`, `expires_after_days`, `reset_nightly`) → refreshed page |
+
+**Business logic (ERPSYSTEM):** Copy and table headers from `platform_demo_page_settings` (singleton). Each demo is a real `tenants` row with `is_demo=True` and a companion `platform_saas_demo_tenants` registry (slug, dataset, `module_codes`, `seed_profile`, expiry, nightly reset, owner, lead link). Hosts use `{slug}.demo.collegeerp.io`. On create, `demo_provisioning` ensures shared plan `demo_sandbox` + `tenant_subscriptions` trial and applies a **module template** via `tenant_entitlement_overrides` (only selected SaaS catalog modules stay enabled). Dataset maps to generator scale: university → `enterprise`, engineering → `standard`, others → `quick` (for optional `/platform/demo-college/seed` use). Legacy demo tenants are backfilled on page load. **Expired** when `expires_at` is past (unless **Resets nightly**). Links `platform_product_demos.demo_tenant_id`, lead activity, and platform audit. Pure helpers: `demo_page_logic.py`.
+
+**Frontend:** `DemoPageScreen`, `CreateDemoTenantDrawer`, route `(platform)/demo/page.tsx`, client `demo-page.ts`, types `platform-demo-page.ts`, query keys `demoPageKey()`, `demoCreateFormKey()`.
+
+**Collections:** `platform_demo_page_settings`, `platform_saas_demo_tenants`, plus `tenants` (`is_demo`, `primary_domain`).
+
+```powershell
+cd backend
+$env:PYTHONPATH = "E:\ERPSYSTEM\backend;e:\Super-admin-erp\backend"
+py -3 -m pytest tests/test_demo_page_logic.py tests/test_platform_demo_page.py -q
+cd ../frontend
+npm run typecheck
+```
+
+### Policies & compliance (`/compliance`)
+
+| Endpoint | Method | Permission | Purpose |
+|----------|--------|------------|---------|
+| `/platform/compliance/page` | GET | `PLATFORM_RETENTION_READ` | Page payload: DPDP legal notice, policy table (version, owner, last reviewed, acceptance progress, status), pending acceptance list, control checklist; `can_manage` for create/remind |
+| `/platform/compliance/policies` | POST | `PLATFORM_RETENTION_MANAGE` | Create policy row (`title`, `version_label`); new rows start as **In review** |
+| `/platform/compliance/pending/{pending_id}/remind` | POST | `PLATFORM_RETENTION_MANAGE` | Record reminder for pending college acceptance |
+| `/platform/compliance/policies/{policy_id}/acceptances` | POST | `PLATFORM_RETENTION_MANAGE` | Record college acceptance (`tenant_id`); updates live acceptance counts and clears pending for that college |
+
+**Business logic (ERPSYSTEM):** Page copy and table/section labels come from `platform_compliance_page_settings` (seeded once). Policies and controls are catalog documents; **acceptance bars are computed** from `platform_compliance_tenant_acceptances` vs active `tenants` (not stored counters). Pending rows are **synced on each page load** from active colleges missing acceptance on policies with `track_pending_acceptance` (DPA). Control checklist detail lines are **computed from** `due_at` / `verified_at` / `completed_at` (legacy `detail` text still supported). Reminder updates `last_reminder_at` and writes platform audit.
+
+**Frontend:** `CompliancePageScreen`, `ComplianceNewPolicyModal`, route `(platform)/compliance/page.tsx`, client `compliance-page.ts`, types `platform-compliance-page.ts`, query key `compliancePageKey()`. Renders API-driven headers, section titles, pending status pills, and row data. **New policy** → `POST …/policies`; **Reminder** → `POST …/pending/{id}/remind` when `can_manage`.
+
+```powershell
+py -3 -m pytest tests/test_platform_compliance_page.py -q
 ```
 
 ### Contracts & renewals (`/contracts`)

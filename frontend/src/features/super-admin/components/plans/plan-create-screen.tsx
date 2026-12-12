@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { createCatalogPlan, fetchPlansCreateForm } from "@/features/super-admin/api/plans-page";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { FormPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlanEditModulesPanel } from "@/features/super-admin/components/plans/plan-edit-modules-panel";
 import { PlansCreatePreview } from "@/features/super-admin/components/plans/plans-create-preview";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
@@ -180,7 +180,9 @@ export function PlanCreateScreen() {
     };
   };
 
-  if (isLoading && !form) return <Shimmer className="h-[640px] w-full rounded-xl" />;
+  if (isLoading && !form) {
+    return <FormPageSkeleton ariaLabel="Loading plan form" sections={4} withBackLink />;
+  }
   if (!form) return null;
 
   return (

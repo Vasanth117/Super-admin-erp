@@ -13,7 +13,7 @@ import {
   StatusPill,
 } from "@/features/super-admin/components/incidents/incidents-shared";
 import { ScheduleMaintenanceDrawer } from "@/features/super-admin/components/incidents/schedule-maintenance-drawer";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { IncidentsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { incidentsPageKey } from "@/features/super-admin/query-keys";
 import type { IncidentsListRow, MaintenanceListRow } from "@/features/super-admin/types/platform-incidents-page";
@@ -39,7 +39,7 @@ export function IncidentsPageScreen() {
     router.push(`/incidents?${params.toString()}`);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <IncidentsPageSkeleton />;
 
   if (isError && !data) {
     return (

@@ -12,7 +12,7 @@ import {
   reviewSecurityAlert,
 } from "@/features/super-admin/api/security-page";
 import { CommanderAvatar, StatusPill } from "@/features/super-admin/components/incidents/incidents-shared";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { SecurityPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { securityPageKey } from "@/features/super-admin/query-keys";
 import type { SecurityKpiCard } from "@/features/super-admin/types/platform-security-page";
@@ -57,7 +57,7 @@ export function SecurityPageScreen() {
     onSuccess: invalidate,
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <SecurityPageSkeleton />;
 
   if (isError && !data) {
     return (

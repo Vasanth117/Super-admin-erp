@@ -17,7 +17,7 @@ import {
   CommanderAvatar,
   StatusPill,
 } from "@/features/super-admin/components/incidents/incidents-shared";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { DetailConversationPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { helpdeskTicketDetailKey } from "@/features/super-admin/query-keys";
 import type { HelpdeskTicketMessageItem } from "@/features/super-admin/types/platform-helpdesk-page";
 import {
@@ -74,7 +74,7 @@ export function HelpdeskTicketDetailScreen({ ticketId }: { ticketId: string }) {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <DetailConversationPageSkeleton />;
 
   if (isError || !data) {
     return (

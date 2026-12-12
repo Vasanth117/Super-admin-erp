@@ -11,7 +11,7 @@ import {
 } from "@/features/super-admin/api/payments-page";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { CollegeCell, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { PaymentsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PaymentsCollectionsChart } from "@/features/super-admin/components/payments/payments-collections-chart";
 import { PaymentsMethodsChart } from "@/features/super-admin/components/payments/payments-methods-chart";
 import { PaymentsOfflineModal } from "@/features/super-admin/components/payments/payments-offline-modal";
@@ -67,7 +67,7 @@ export function PaymentsPageScreen() {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[640px] w-full rounded-xl" />;
+  if (isLoading && !data) return <PaymentsPageSkeleton />;
 
   function exportCsv() {
     const rows = data?.transactions ?? [];

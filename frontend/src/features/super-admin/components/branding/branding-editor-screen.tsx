@@ -14,7 +14,7 @@ import {
 import { BrandingLoginPreview } from "@/features/super-admin/components/branding/branding-login-preview";
 import { BrandingUploadedFile } from "@/features/super-admin/components/branding/branding-uploaded-file";
 import { useBrandingAssetObjectUrl } from "@/features/super-admin/components/branding/use-branding-asset-url";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { BrandingEditorPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { platformBrandingTenantKey } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -156,7 +156,7 @@ export function BrandingEditorScreen({ tenantId }: Props) {
   const logoPreviewUrl = logoOptimisticUrl ?? logoCachedUrl;
   const faviconPreviewUrl = faviconOptimisticUrl ?? faviconCachedUrl;
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full rounded-xl" />;
+  if (isLoading && !data) return <BrandingEditorPageSkeleton />;
   if (!data) return null;
 
   return (

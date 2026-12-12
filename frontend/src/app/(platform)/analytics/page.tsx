@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { AnalyticsBiPageScreen } from "@/features/super-admin/components/analytics/analytics-bi-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="analytics" />;
+  return <AnalyticsBiPageScreen />;
 }

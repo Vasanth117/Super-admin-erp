@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { fetchPlansPage } from "@/features/super-admin/api/plans-page";
 import { PlanVersionsScreen } from "@/features/super-admin/components/plans/plan-versions-screen";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CompactPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 
 export function PlansVersionsHubScreen() {
@@ -40,7 +40,9 @@ export function PlansVersionsHubScreen() {
     }
   }, [paramPlan, planOptions, planCode, defaultCode]);
 
-  if (isLoading && !plansPage) return <Shimmer className="h-[400px] w-full rounded-xl" />;
+  if (isLoading && !plansPage) {
+    return <CompactPageSkeleton ariaLabel="Loading plan versions hub" withHeader blocks={2} />;
+  }
 
   return (
     <div className="min-w-0 space-y-5">

@@ -13,7 +13,7 @@ import {
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { ContractPdfModal } from "@/features/super-admin/components/contracts/contract-pdf-modal";
 import { DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { CompactPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
 import type { ContractDetailKv, ContractHistoryItem } from "@/features/super-admin/types/contracts-page";
@@ -58,7 +58,9 @@ export function ContractDetailScreen({ contractId }: { contractId: string }) {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[560px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <CompactPageSkeleton ariaLabel="Loading contract" withHeader blocks={3} />;
+  }
   if (!data) return null;
 
   const title = `${data.contract_number} · ${data.college_name}`;

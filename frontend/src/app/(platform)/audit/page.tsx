@@ -1,5 +1,5 @@
-﻿import { SuperAdminModuleWorkbench } from "@/features/super-admin/components/module-workbench";
+﻿import { AuditPageScreen } from "@/features/super-admin/components/audit/audit-page-screen";
 
 export default function Page() {
-  return <SuperAdminModuleWorkbench moduleId="audit" />;
+  return <AuditPageScreen />;
 }

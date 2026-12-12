@@ -8,7 +8,7 @@ import { fetchIntegrationsPage } from "@/features/super-admin/api/integrations-p
 import { IntegrationCardIcon } from "@/features/super-admin/components/integrations/integration-card-icon";
 import { IntegrationConfigureModal } from "@/features/super-admin/components/integrations/integration-configure-modal";
 import { IntegrationStatusBadge } from "@/features/super-admin/components/integrations/integration-status-badge";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { IntegrationsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { integrationsPageKey } from "@/features/super-admin/query-keys";
 import type { IntegrationCardRow } from "@/features/super-admin/types/platform-integrations-page";
@@ -49,7 +49,7 @@ export function IntegrationsPageScreen() {
     setPendingProvider(undefined);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <IntegrationsPageSkeleton />;
 
   const drawerCode = configureCode ?? pendingProvider;
 

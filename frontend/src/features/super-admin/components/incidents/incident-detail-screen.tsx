@@ -15,7 +15,7 @@ import {
   CommanderAvatar,
   StatusPill,
 } from "@/features/super-admin/components/incidents/incidents-shared";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { DetailConversationPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { incidentDetailPageKey } from "@/features/super-admin/query-keys";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +57,7 @@ export function IncidentDetailScreen({ incidentId }: { incidentId: string }) {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <DetailConversationPageSkeleton />;
 
   if (isError || !data) {
     return (

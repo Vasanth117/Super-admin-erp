@@ -19,7 +19,7 @@ import {
   WebhookCreateModal,
 } from "@/features/super-admin/components/api-developer/api-developer-modals";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { ApiDeveloperPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformPageHeader } from "@/features/super-admin/components/shared/platform-page-header";
 import { apiDeveloperPageKey, apiKeyCreateFormKey } from "@/features/super-admin/query-keys";
 import type {
@@ -128,7 +128,7 @@ export function ApiDeveloperPageScreen() {
     router.push(`/api-developer?${params.toString()}`);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) return <ApiDeveloperPageSkeleton />;
 
   if (isError && !data) {
     const message =

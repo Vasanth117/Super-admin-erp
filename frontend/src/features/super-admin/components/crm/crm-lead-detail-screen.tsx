@@ -6,7 +6,7 @@ import { Calendar, Check, MapPin, UserRound, Users } from "lucide-react";
 import { useState } from "react";
 
 import { addCrmLeadNote, convertCrmLead, fetchCrmLeadDetailPage } from "@/features/super-admin/api/crm-page";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { DetailConversationPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { avatarColorForKey, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -58,7 +58,7 @@ export function CrmLeadDetailScreen({ leadId }: Props) {
   });
 
   if (isLoading && !data) {
-    return <Shimmer className="h-[520px] w-full rounded-xl" />;
+    return <DetailConversationPageSkeleton />;
   }
 
   if (!data) {

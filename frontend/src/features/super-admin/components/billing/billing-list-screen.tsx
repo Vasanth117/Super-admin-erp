@@ -19,7 +19,7 @@ import { BillingInvoicePdfModal } from "@/features/super-admin/components/billin
 import { BillingInvoiceRowMenu } from "@/features/super-admin/components/billing/billing-invoice-row-menu";
 import { BillingResendModal } from "@/features/super-admin/components/billing/billing-resend-modal";
 import { CollegeCell, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { BillingListPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { PlatformKpiCard } from "@/features/super-admin/components/shared/platform-kpi-card";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import type {
@@ -111,7 +111,7 @@ export function BillingListScreen() {
     },
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[640px] w-full rounded-xl" />;
+  if (isLoading && !data) return <BillingListPageSkeleton />;
 
   const total = data?.total ?? 0;
   const pageStart = total === 0 ? 0 : offset + 1;

@@ -56,7 +56,7 @@ export function CommanderAvatar({
       >
         {initials}
       </span>
-      <span className="text-sm text-[#334155]">{name}</span>
+      <span className="text-sm text-[#334155] group-hover:text-[#2563eb]">{name}</span>
     </span>
   );
 }

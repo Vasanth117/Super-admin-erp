@@ -8,7 +8,7 @@ import { fetchPlansPage } from "@/features/super-admin/api/plans-page";
 import { PlansAllModal } from "@/features/super-admin/components/plans/plans-all-modal";
 import { PlansComparisonCellView } from "@/features/super-admin/components/plans/plans-comparison-cell";
 import { PlansPlanCardView } from "@/features/super-admin/components/plans/plans-plan-card";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { SimpleHeaderTableSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { planDisplayLabel } from "@/features/super-admin/components/dashboard/dashboard-plan-chart";
 import { superAdminQueryKeys } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -23,7 +23,9 @@ export function PlansListScreen() {
     queryFn: () => fetchPlansPage(billing, 4),
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[520px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <SimpleHeaderTableSkeleton ariaLabel="Loading subscription plans" kpis={4} tableRows={8} />;
+  }
 
   const total = data?.controls?.plans_total ?? data?.plans.length ?? 0;
   const showViewAll = total > (data?.plans.length ?? 0);

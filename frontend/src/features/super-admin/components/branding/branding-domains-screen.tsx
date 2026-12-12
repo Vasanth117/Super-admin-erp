@@ -12,7 +12,7 @@ import {
 } from "@/features/super-admin/api/branding-page";
 import { BrandingAddDomainModal } from "@/features/super-admin/components/branding/branding-add-domain-modal";
 import { CollegeCell, DotPill } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { BrandingDomainsPageSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { BillingFeedbackModal } from "@/features/super-admin/components/billing/billing-feedback-modal";
 import { platformBrandingDomainsKey } from "@/features/super-admin/query-keys";
 import { saShell } from "@/features/super-admin/styles/tokens";
@@ -67,7 +67,7 @@ export function BrandingDomainsScreen() {
     router.push(`/branding?domain_id=${encodeURIComponent(row.domain_id)}`);
   }
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full rounded-xl" />;
+  if (isLoading && !data) return <BrandingDomainsPageSkeleton />;
 
   const panel = data?.selected_verification;
 

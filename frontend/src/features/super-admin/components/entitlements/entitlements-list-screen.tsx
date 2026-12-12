@@ -12,7 +12,7 @@ import {
   revokeEntitlementOverride,
 } from "@/features/super-admin/api/entitlements-page";
 import { CollegeCell, avatarColorForKey } from "@/features/super-admin/components/dashboard/dashboard-table-ui";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { SimpleHeaderTableSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import { EntitlementsGrantModal } from "@/features/super-admin/components/entitlements/entitlements-grant-modal";
 import { EntitlementsRevokeModal } from "@/features/super-admin/components/entitlements/entitlements-revoke-modal";
 import {
@@ -93,7 +93,9 @@ export function EntitlementsListScreen() {
     onError: (e) => setRevokeError(e instanceof Error ? e.message : "Could not revoke override"),
   });
 
-  if (isLoading && !data) return <Shimmer className="h-[560px] w-full rounded-xl" />;
+  if (isLoading && !data) {
+    return <SimpleHeaderTableSkeleton ariaLabel="Loading entitlements" tableRows={9} />;
+  }
 
   return (
     <div className="min-w-0 space-y-6">

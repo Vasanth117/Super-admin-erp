@@ -13,7 +13,7 @@ import {
   CommanderAvatar,
   StatusPill,
 } from "@/features/super-admin/components/incidents/incidents-shared";
-import { Shimmer } from "@/features/super-admin/components/dashboard/dashboard-shimmer";
+import { KpiTabsFiltersTableSkeleton } from "@/features/super-admin/components/shared/platform-page-skeletons";
 import {
   PlatformKpiCard,
   type PlatformKpiCardModel,
@@ -150,7 +150,17 @@ export function HelpdeskPageScreen() {
     return () => window.clearTimeout(timer);
   }, [searchDraft, qFromUrl]);
 
-  if (isLoading && !data) return <Shimmer className="h-[720px] w-full min-w-0 rounded-xl" />;
+  if (isLoading && !data) {
+    return (
+      <KpiTabsFiltersTableSkeleton
+        ariaLabel="Loading helpdesk"
+        headerBadge
+        tabs={4}
+        filters={3}
+        tableRows={8}
+      />
+    );
+  }
 
   if (isError && !data) {
     return (

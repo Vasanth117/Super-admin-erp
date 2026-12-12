@@ -68,6 +68,15 @@ const KPI_ICONS: Record<string, LucideIcon> = {
   rpo: Clock3,
   backups_stored: HardDrive,
   last_restore_test: ShieldCheck,
+  published: Inbox,
+  scheduled: Clock3,
+  drafts: ClipboardList,
+  templates: Layers,
+  megaphone: Inbox,
+  calendar: Clock3,
+  file: ClipboardList,
+  linechart: LineChart,
+  puzzle: Layers,
 };
 
 export function kpiIconForKey(key: string): LucideIcon {
